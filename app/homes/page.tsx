@@ -296,6 +296,7 @@ export default function HomesPage() {
                 {h.notes && <p className="small"><strong>Notes:</strong> {h.notes}</p>}
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
                   <Link className="button" href={`/offer?home=${encodeURIComponent(h.id)}`}>Plan an offer</Link>
+                  <Link className="button secondary-link" href={`/viewing?home=${encodeURIComponent(h.id)}`}>Viewing photos</Link>
                   {h.url && <a className="button secondary-link" href={h.url} target="_blank" rel="noopener noreferrer">View on Zoopla ↗<span className="sr-only"> (opens in a new tab)</span></a>}
                   <button type="button" className="secondary" onClick={() => remove(h.id)}>Remove</button>
                 </div>

@@ -256,3 +256,28 @@ export function surveyMessage(o: { homeName: string; agreedPrice: number; reduct
     "[your name]",
   ].join("\n");
 }
+
+// ---- Stored negotiation for one home (localStorage "ftb.offers") ----
+
+export interface Negotiation {
+  inputs: OfferInputs;
+  strengths: Strengths;
+  aipAmount: number;
+  log: OfferRecord[];
+  survey: { agreed: number; quotes: number; issues: string };
+}
+
+
+/** Starting state for a home's negotiation (prices taken from the saved home). */
+export function newNegotiation(home: { price: number; notes: string } | null): Negotiation {
+  const notes = home?.notes.toLowerCase() ?? "";
+  const listing: Listing = /offers (over|in excess)/.test(notes) ? "offers-over" : /guide/.test(notes) ? "guide" : /fixed/.test(notes) ? "fixed" : "asking";
+  return {
+    inputs: { asking: home?.price ?? 250_000, listing, weeksOnMarket: 0, reduced: false, comparables: [0, 0, 0], repairs: 0, market: "normal", homeReportValue: 0 },
+    strengths: { firstTimeBuyer: true, aip: false, depositReady: true, flexible: false, offMarket: true },
+    aipAmount: 0,
+    log: [],
+    survey: { agreed: 0, quotes: 0, issues: "" },
+  };
+}
+

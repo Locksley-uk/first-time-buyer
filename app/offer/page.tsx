@@ -7,32 +7,13 @@ import { MoneyField } from "@/components/Fields";
 import { gbp } from "@/lib/calc";
 import { maxAffordablePrice, type SavedHome } from "@/lib/homes";
 import {
+  newNegotiation as freshNegotiation, type Negotiation,
   latestOffer, LISTINGS, MARKETS, OFFER_STATUSES, offerMessage, planOffer, surveyMessage, surveyReduction,
   type Listing, type Market, type OfferInputs, type OfferRecord, type OfferStatus, type Strengths,
 } from "@/lib/negotiate";
 import { useProfile, useStored } from "@/lib/profile";
 
-interface Negotiation {
-  inputs: OfferInputs;
-  strengths: Strengths;
-  aipAmount: number;
-  log: OfferRecord[];
-  survey: { agreed: number; quotes: number; issues: string };
-}
-
 const MANUAL = "manual";
-
-function freshNegotiation(home: SavedHome | null): Negotiation {
-  const notes = home?.notes.toLowerCase() ?? "";
-  const listing: Listing = /offers (over|in excess)/.test(notes) ? "offers-over" : /guide/.test(notes) ? "guide" : /fixed/.test(notes) ? "fixed" : "asking";
-  return {
-    inputs: { asking: home?.price ?? 250_000, listing, weeksOnMarket: 0, reduced: false, comparables: [0, 0, 0], repairs: 0, market: "normal", homeReportValue: 0 },
-    strengths: { firstTimeBuyer: true, aip: false, depositReady: true, flexible: false, offMarket: true },
-    aipAmount: 0,
-    log: [],
-    survey: { agreed: 0, quotes: 0, issues: "" },
-  };
-}
 
 const today = () => new Date().toISOString().slice(0, 10);
 

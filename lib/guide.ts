@@ -90,7 +90,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     summary: "Search within your budget, view properties in person, and look past the decor to the things that are expensive to fix.",
     todo: [
       "Search portals like Zoopla within your price range.",
-      "On viewings, check for damp, the roof, windows, the boiler and the electrics.",
+      "On viewings, check for damp, the roof, windows, the boiler and the electrics. Take photos room by room so you can look again later.",
       "For flats, ask about the lease length, service charge, ground rent and any planned major works.",
       "Visit the area at different times of day and check the commute.",
     ],

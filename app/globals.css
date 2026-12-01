@@ -326,3 +326,48 @@ fieldset.field legend { font-size: 0.9rem; font-weight: 600; padding: 0; margin-
 .tips li + li { margin-top: 4px; }
 .offer-figures.out-of-reach dd { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
 .offer-figures.out-of-reach dd { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+
+/* Viewing photos */
+.consent { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 16px; }
+.consent p { margin: 0; flex: 1 1 280px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; display: inline-flex; align-items: center; padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); cursor: pointer; font-size: 0.95rem; min-height: 40px; }
+.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.chip:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.prompts { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
+.prompt { width: 100%; text-align: left; background: var(--bg); color: var(--text); border: 1px solid var(--border); font-weight: 500; padding: 10px 12px; min-height: 44px; }
+.prompt.done { border-color: var(--ok); color: var(--ok); }
+.v-status { min-height: 1.4em; margin: 8px 0; }
+.v-room h3 { margin: 16px 0 8px; }
+.v-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.v-grid li { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.v-thumb { position: relative; padding: 0; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 3; width: 100%; }
+.v-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.v-badge { position: absolute; left: 6px; bottom: 6px; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.v-badge.lvl-check { background: var(--ok-bg); color: var(--ok); }
+.v-badge.lvl-ask { background: var(--tight-bg); color: var(--tight); }
+.v-badge.lvl-specialist { background: var(--risk-bg); color: var(--risk); }
+.v-badge.lvl-none { background: var(--surface); color: var(--muted); }
+.v-note { overflow-wrap: anywhere; }
+.v-concerns { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.v-concerns li { border-left: 4px solid var(--border); background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+.v-concerns li.lvl-check { border-left-color: var(--ok); }
+.v-concerns li.lvl-ask { border-left-color: var(--tight); }
+.v-concerns li.lvl-specialist { border-left-color: var(--risk); }
+button.link-button { background: none; color: var(--accent); padding: 0; font-weight: 600; text-decoration: underline; min-height: 24px; }
+.v-danger { margin-top: 24px; }
+.v-dialog { border: 1px solid var(--border); border-radius: var(--radius); padding: 0; width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 32px); background: var(--surface); color: var(--text); }
+.v-dialog::backdrop { background: rgba(10, 20, 17, 0.6); }
+.v-dialog-body { padding: 16px 20px 20px; }
+.v-dialog h2 { font-size: 1.1rem; margin: 0; }
+.v-photo { position: relative; margin: 12px 0; border-radius: 8px; overflow: hidden; background: var(--bg); }
+.v-photo img { display: block; width: 100%; height: auto; }
+.v-box { position: absolute; border: 3px solid var(--tight); border-radius: 6px; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35); pointer-events: none; }
+.v-box b { position: absolute; top: -2px; left: -2px; background: inherit; font-size: 0.75rem; padding: 0 6px; border-radius: 4px 0 4px 0; color: #000; background: #ffd166; }
+.v-box.lvl-check { border-color: #6fd3a0; }
+.v-box.lvl-specialist { border-color: #ff6b6b; }
+.v-findings ol { padding-left: 20px; margin: 0; }
+.v-findings li + li { margin-top: 12px; }
+.v-findings p { margin: 4px 0; }
+@media (forced-colors: active) { .v-box { border-color: Highlight; } .chip.on { outline: 2px solid Highlight; } }
