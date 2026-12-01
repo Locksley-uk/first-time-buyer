@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { MoneyField } from "@/components/Fields";
 import { gbp } from "@/lib/calc";
@@ -294,7 +295,8 @@ export default function HomesPage() {
                 ))}
                 {h.notes && <p className="small"><strong>Notes:</strong> {h.notes}</p>}
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                  {h.url && <a className="button" href={h.url} target="_blank" rel="noopener noreferrer">View on Zoopla ↗</a>}
+                  <Link className="button" href={`/offer?home=${encodeURIComponent(h.id)}`}>Plan an offer</Link>
+                  {h.url && <a className="button secondary-link" href={h.url} target="_blank" rel="noopener noreferrer">View on Zoopla ↗<span className="sr-only"> (opens in a new tab)</span></a>}
                   <button type="button" className="secondary" onClick={() => remove(h.id)}>Remove</button>
                 </div>
               </article>

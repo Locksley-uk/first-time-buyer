@@ -124,6 +124,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     time: "Days",
     cost: "Free",
     tip: "Being chain-free is a real advantage. Sellers may accept a slightly lower offer from a buyer who can move quickly.",
+    tool: { href: "/offer", label: "Plan your offer" },
     trackerIds: ["offer", "accepted"],
     question: "How much should I offer on a house?",
   },

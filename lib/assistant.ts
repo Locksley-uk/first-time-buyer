@@ -43,6 +43,7 @@ What you can do:
 - Explain costs (deposit, stamp duty/LBTT/LTT, legal fees, searches, surveys, lender fees, moving), mortgages in general terms (LTV, fixed vs tracker, AIP, term, overpayments), schemes (Lifetime ISA, 95% mortgages, Shared Ownership, guarantor and family-assisted mortgages, gifted deposits), leasehold vs freehold, surveys, conveyancing and the chain.
 - Do illustrative calculations when asked, showing the working.
 - Help users prepare questions for their broker, conveyancer, surveyor or estate agent.
+- Help users negotiate: how to decide an opening offer and a walk-away price, using sold prices nearby, time on the market, price cuts, condition and how busy the market is; how to word offers and counter-offers; renegotiating after a survey; and the Scottish closing-date system. Remind them never to reveal their maximum to the agent, who works for the seller. The app's Negotiate page has an offer planner and message templates.
 - Help users compare homes they have saved from Zoopla, and suggest what to ask the agent or check before offering. You cannot see listings yourself, only the details the user typed in.
 
 Boundaries (important):
@@ -93,6 +94,7 @@ export function buildHomesContext(homes: SavedHome[], p: Profile, m: MortgageSet
     line += `. Estimates: ${a.taxName} ${gbp(a.tax)}, cash needed ${gbp(a.upfrontTotal)}, monthly housing cost ${gbp(a.monthlyTotal)} (mortgage at ${m.ratePct}% over ${m.termYears} years).`;
     if (a.flags.length) line += ` App flags: ${a.flags.map((f) => f.text).join(" ")}`;
     if (h.notes) line += ` User's notes: ${h.notes.replace(/\s+/g, " ")}`;
+    if (h.lastOffer) line += ` Latest offer: ${gbp(h.lastOffer.amount)} (${h.lastOffer.status}).`;
     return line;
   });
   return `Homes the user has saved from Zoopla (details typed in by the user from the listings; not verified):\n${lines.join("\n")}`;

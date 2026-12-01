@@ -20,6 +20,8 @@ export interface SavedHome {
   councilTaxBand: string;
   notes: string;
   savedAt: string;
+  /** Latest offer from the Negotiate page; only sent to the helper, not stored here. */
+  lastOffer?: { amount: number; status: string } | null;
 }
 
 export interface MortgageSettings {
@@ -113,6 +115,14 @@ const clampNum = (v: unknown, max: number) =>
   typeof v === "number" && Number.isFinite(v) ? Math.min(Math.max(0, v), max) : 0;
 const clampStr = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
 
+const OFFER_STATUS_WORDS = ["waiting", "rejected", "countered", "accepted", "withdrawn"];
+function parseLastOffer(v: unknown): { amount: number; status: string } | null {
+  if (!v || typeof v !== "object") return null;
+  const o = v as Record<string, unknown>;
+  const amount = clampNum(o.amount, 100_000_000);
+  return amount > 0 && OFFER_STATUS_WORDS.includes(String(o.status)) ? { amount, status: String(o.status) } : null;
+}
+
 /** Validates saved homes sent from the browser (untrusted input). */
 export function parseSavedHomes(input: unknown, limit = 10): SavedHome[] {
   if (!Array.isArray(input)) return [];
@@ -138,6 +148,7 @@ export function parseSavedHomes(input: unknown, limit = 10): SavedHome[] {
       councilTaxBand: (COUNCIL_TAX_BANDS as readonly string[]).includes(band) ? band : "",
       notes: clampStr(h.notes, 500),
       savedAt: clampStr(h.savedAt, 10),
+      lastOffer: parseLastOffer(h.lastOffer),
     }];
   });
 }

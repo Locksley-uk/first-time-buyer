@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { Markdown } from "@/components/Markdown";
 import { offlineAnswer } from "@/lib/offline-helper";
 import type { SavedHome } from "@/lib/homes";
+import { latestOffer, type OfferRecord } from "@/lib/negotiate";
 import { useProfile, useStored } from "@/lib/profile";
 import { LENDING } from "@/lib/rules";
 
@@ -33,12 +34,19 @@ const SUGGESTIONS = [
   "Should I worry about buying a leasehold flat?",
   "What documents will a lender ask for?",
   "Compare the homes I've saved",
+  "How do I negotiate on price?",
 ];
 
 export default function HelperPage() {
   const [profile] = useProfile();
   const [settings, setSettings] = useStored("ftb.helper", { sharePlan: true });
   const [saved] = useStored<{ items: SavedHome[] }>("ftb.homes", { items: [] });
+  const [offers] = useStored<Record<string, { log?: OfferRecord[] }>>("ftb.offers", {});
+  const withOffers = (homes: SavedHome[]) =>
+    homes.map((h) => {
+      const last = latestOffer(offers[h.id]?.log ?? []);
+      return last ? { ...h, lastOffer: { amount: last.amount, status: last.status } } : h;
+    });
   const [mortgage] = useStored("ftb.mortgage", { ratePct: LENDING.defaultRate * 100, termYears: LENDING.defaultTermYears });
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
@@ -79,7 +87,7 @@ export default function HelperPage() {
         // No server here: answer from the app's own guides, typed out like a reply.
         const full = offlineAnswer(text, {
           profile: settings.sharePlan ? profile : null,
-          homes: settings.sharePlan ? saved.items : [],
+          homes: settings.sharePlan ? withOffers(saved.items) : [],
           mortgage,
         });
         await new Promise((r) => setTimeout(r, 300));
@@ -97,7 +105,7 @@ export default function HelperPage() {
         body: JSON.stringify({
           messages: history,
           profile: settings.sharePlan ? profile : null,
-          homes: settings.sharePlan ? saved.items.slice(0, 10) : [],
+          homes: settings.sharePlan ? withOffers(saved.items).slice(0, 10) : [],
           mortgage,
         }),
         signal: controller.signal,

@@ -48,6 +48,23 @@ export function offlineAnswer(question: string, ctx: OfflineContext): string {
     return out.join("\n\n");
   }
 
+  if (has(s, /negotiat|haggle|how much (should|to) (i )?offer|what (should|to) (i )?offer|counter|walk.?away|offer (was )?(rejected|accepted)|lower offer|offer below/)) {
+    const lines = [
+      "**Negotiating on price**",
+      "- Decide your **walk-away price** before you start, and never tell the agent. They work for the seller.",
+      "- Base your offer on **sold prices** of similar homes nearby, how long it's been for sale, any price cuts and its condition.",
+      "- Start below your target, then go up in small steps, giving a reason each time.",
+      "- Your position counts: being chain-free with your mortgage and deposit ready can matter as much as price.",
+      "- Make offers in writing, and if accepted, ask for the home to come off the market.",
+      "- If the survey finds problems, get quotes and ask for that amount off, or for the seller to fix them.",
+    ];
+    if (p?.nation === "scotland") lines.push("- In Scotland, homes are often sold by sealed offers on a closing date, so decide your single best offer in advance. Anything above the Home Report valuation usually has to be paid in cash.");
+    const withOffer = ctx.homes.filter((h) => h.lastOffer);
+    if (withOffer.length) lines.push("", ...withOffer.map((h) => `Your latest offer on **${h.name}**: ${gbp(h.lastOffer!.amount)} (${h.lastOffer!.status}).`));
+    lines.push("", "The **Negotiate** page (from **Plan an offer** on a saved home) suggests an opening offer and walk-away price, and writes the email to the agent.");
+    return lines.join("\n");
+  }
+
   if (has(s, /saved|compare|these homes|my homes/)) {
     if (!p || !ctx.homes.length) return "You haven't saved any homes yet (or plan sharing is off). Use the **Homes** page to search Zoopla and save the ones you like, then ask me to compare them.";
     const lines = ctx.homes.slice(0, 10).map((h) => {
