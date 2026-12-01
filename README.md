@@ -19,6 +19,12 @@ Plan data is stored only in the browser (localStorage). It is sent to the server
 
 ## Run it
 
+### On the web (GitHub Pages)
+
+https://locksley-uk.github.io/first-time-buyer/
+
+Every push to `main` rebuilds this site (`.github/workflows/pages.yml`, using `npm run build:pages`). GitHub Pages only serves static files, so there's no server for the Claude-powered helper: on this site the helper answers from the app's built-in guides and the buyer's own figures (`lib/offline-helper.ts`). Everything else works the same.
+
 ### In your browser (GitHub Codespaces)
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Locksley-uk/first-time-buyer?quickstart=1)

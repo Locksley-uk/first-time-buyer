@@ -257,3 +257,4 @@ td.neg { color: var(--risk); }
 .scenario-action { border-top: 1px solid var(--border); padding-top: 8px; margin-bottom: 0; }
 .grid.scenarios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 640px) { .grid.scenarios { grid-template-columns: minmax(0, 1fr); } }
+.preview-banner { font-size: 0.8rem; background: var(--accent-soft); color: var(--accent); padding: 6px 12px; border-radius: 8px; margin: 8px 0 0; }

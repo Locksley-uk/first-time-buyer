@@ -2,9 +2,13 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Markdown } from "@/components/Markdown";
+import { offlineAnswer } from "@/lib/offline-helper";
 import type { SavedHome } from "@/lib/homes";
 import { useProfile, useStored } from "@/lib/profile";
 import { LENDING } from "@/lib/rules";
+
+/** Set for the GitHub Pages build, which has no server for the Claude-powered helper. */
+const STATIC_SITE = process.env.NEXT_PUBLIC_STATIC_SITE === "1";
 
 interface Turn {
   role: "user" | "assistant";
@@ -40,7 +44,10 @@ export default function HelperPage() {
   // Questions linked from the guide arrive as ?q=… and are put in the box, ready to send.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("q");
-    if (q) setInput(q.slice(0, 4000));
+    if (q) {
+      setInput(q.slice(0, 4000));
+      document.getElementById("q")?.focus();
+    }
   }, []);
 
   async function send(question: string) {
@@ -55,6 +62,21 @@ export default function HelperPage() {
     const controller = new AbortController();
     abortRef.current = controller;
     try {
+      if (STATIC_SITE) {
+        // No server here: answer from the app's own guides, typed out like a reply.
+        const full = offlineAnswer(text, {
+          profile: settings.sharePlan ? profile : null,
+          homes: settings.sharePlan ? saved.items : [],
+          mortgage,
+        });
+        await new Promise((r) => setTimeout(r, 300));
+        for (let i = 0; i < full.length; i += 8) {
+          if (controller.signal.aborted) throw new DOMException("Aborted", "AbortError");
+          setTurns([...history, { role: "assistant", content: full.slice(0, i + 8) }]);
+          await new Promise((r) => setTimeout(r, 12));
+        }
+        return;
+      }
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -128,6 +150,11 @@ export default function HelperPage() {
         </div>
       </div>
 
+      {STATIC_SITE && (
+        <p className="preview-banner">
+          On this website the helper answers from Keystone&apos;s built-in guides and your plan. When the app runs with its server, Claude answers any question.
+        </p>
+      )}
       <div className="chat-log" ref={logRef} aria-live="polite">
         {turns.length === 0 && (
           <div className="stack">
