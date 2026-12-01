@@ -1,0 +1,19 @@
+{
+  "name": "Keystone",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "secrets": {
+    "ANTHROPIC_API_KEY": {
+      "description": "Needed for the AI helper. Everything else works without it.",
+      "documentationUrl": "https://docs.anthropic.com/en/api/getting-started"
+    }
+  },
+  "postCreateCommand": "npm ci",
+  "postAttachCommand": "npm run dev",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "Keystone", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md"] }
+  }
+}

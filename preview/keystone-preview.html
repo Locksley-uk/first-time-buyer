@@ -1,0 +1,1609 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone preview</title>
+<style>
+:root {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --text: #1d2321;
+  --muted: #5b6662;
+  --border: #e2e0d9;
+  --accent: #1f6f5c;
+  --accent-soft: #e3f1ec;
+  --warn-bg: #fff4e0;
+  --warn-text: #7a4b00;
+  --user-bubble: #1f6f5c;
+  --user-text: #ffffff;
+  --radius: 12px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121615;
+    --surface: #1b211f;
+    --text: #e8ece9;
+    --muted: #9aa6a1;
+    --border: #2c3532;
+    --accent: #5cc3a5;
+    --accent-soft: #1d3530;
+    --warn-bg: #3a2c12;
+    --warn-text: #f4cf8a;
+    --user-bubble: #2a7a65;
+    --user-text: #ffffff;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  font-size: 16px;
+}
+
+a { color: var(--accent); }
+
+.shell { max-width: 960px; margin: 0 auto; padding: 0 16px 96px; }
+
+header.top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 0; gap: 16px; flex-wrap: wrap;
+}
+.brand { font-weight: 700; font-size: 1.15rem; text-decoration: none; color: var(--text); }
+.brand span { color: var(--accent); }
+
+nav.main { display: flex; gap: 4px; flex-wrap: wrap; }
+nav.main a {
+  text-decoration: none; color: var(--muted); padding: 6px 12px; border-radius: 999px; font-size: 0.95rem;
+}
+nav.main a:hover { color: var(--text); }
+nav.main a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+h1 { font-size: 1.75rem; margin: 8px 0 4px; line-height: 1.25; }
+h2 { font-size: 1.2rem; margin: 0 0 12px; }
+h3 { font-size: 1rem; margin: 0 0 6px; }
+.lede { color: var(--muted); margin: 0 0 24px; max-width: 60ch; }
+
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;
+}
+.stack > * + * { margin-top: 16px; }
+
+.stat { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat-label { color: var(--muted); font-size: 0.9rem; }
+
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+.field label { font-size: 0.9rem; font-weight: 600; }
+.field .hint { font-size: 0.8rem; color: var(--muted); }
+input[type="number"], input[type="text"], select, textarea {
+  font: inherit; color: var(--text); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; width: 100%;
+}
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 0.95rem; margin-bottom: 14px; }
+
+button, .button {
+  font: inherit; cursor: pointer; border: none; border-radius: 8px; padding: 9px 16px;
+  background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; display: inline-block;
+}
+button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--border); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+table.costs { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.costs td { padding: 6px 0; border-bottom: 1px solid var(--border); }
+table.costs td:last-child { text-align: right; }
+table.costs tr.total td { font-weight: 700; border-bottom: none; padding-top: 10px; }
+
+.note { background: var(--warn-bg); color: var(--warn-text); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; }
+.small { font-size: 0.85rem; color: var(--muted); }
+
+.progress { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; }
+.progress > div { height: 100%; background: var(--accent); }
+
+.steps { list-style: none; padding: 0; margin: 0; }
+.steps li { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.steps li:last-child { border-bottom: none; }
+.steps input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+.steps .done h3 { text-decoration: line-through; color: var(--muted); }
+.pill { font-size: 0.75rem; background: var(--accent-soft); color: var(--accent); padding: 2px 8px; border-radius: 999px; margin-left: 6px; white-space: nowrap; }
+
+details.faq { border-bottom: 1px solid var(--border); padding: 12px 0; }
+details.faq summary { cursor: pointer; font-weight: 600; }
+details.faq p { margin: 8px 0 0; color: var(--muted); }
+
+/* Chat */
+.chat { display: flex; flex-direction: column; height: calc(100vh - 120px); min-height: 460px; }
+.chat-log { flex: 1; overflow-y: auto; padding: 8px 0; display: flex; flex-direction: column; gap: 12px; }
+.msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; overflow-wrap: anywhere; }
+.msg.user { align-self: flex-end; background: var(--user-bubble); color: var(--user-text); border-bottom-right-radius: 4px; white-space: pre-wrap; }
+.msg.assistant { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+.msg.assistant p { margin: 0 0 8px; }
+.msg.assistant p:last-child, .msg.assistant ul:last-child, .msg.assistant ol:last-child { margin-bottom: 0; }
+.msg.assistant ul, .msg.assistant ol { margin: 0 0 8px; padding-left: 20px; }
+.msg.assistant h4 { margin: 8px 0 4px; font-size: 1rem; }
+.typing { color: var(--muted); font-style: italic; }
+.chat-form { display: flex; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); align-items: flex-end; }
+.chat-form textarea { resize: none; min-height: 44px; max-height: 160px; }
+.suggestions { display: flex; flex-wrap: wrap; gap: 8px; }
+.suggestions button { background: var(--surface); color: var(--text); border: 1px solid var(--border); font-weight: 400; text-align: left; }
+.suggestions button:hover { border-color: var(--accent); }
+.chat-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+
+@media (max-width: 600px) {
+  h1 { font-size: 1.4rem; }
+  .msg { max-width: 95%; }
+  .chat { height: calc(100vh - 210px); }
+}
+
+.view[hidden] { display: none; }
+nav.main a { cursor: pointer; }
+/* Onboarding tour */
+.tour-trigger {
+  background: transparent; color: var(--muted); border: 1px solid var(--border);
+  padding: 5px 12px; border-radius: 999px; font-weight: 500; font-size: 0.9rem;
+}
+.tour-trigger:hover { color: var(--text); border-color: var(--accent); }
+.header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tour-root { position: fixed; inset: 0; z-index: 1000; }
+.tour-blocker { position: fixed; inset: 0; }
+.tour-backdrop { position: fixed; inset: 0; background: rgba(10, 20, 17, 0.55); }
+.tour-spotlight {
+  position: fixed; border-radius: 14px; pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(10, 20, 17, 0.55), 0 0 0 3px var(--accent);
+  transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+}
+.tour-card {
+  position: fixed; z-index: 1001; width: min(360px, calc(100vw - 32px));
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 20px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+.tour-card:focus { outline: none; }
+.tour-card.centred { top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100vw - 32px)); }
+.tour-card.docked { right: 16px; bottom: 16px; width: min(400px, calc(100vw - 32px)); }
+.tour-card h2 { margin: 6px 0 8px; }
+.tour-card p { margin: 0 0 14px; color: var(--muted); }
+.tour-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--muted); }
+.tour-skip { background: none; color: var(--muted); padding: 2px 4px; font-weight: 500; font-size: 0.85rem; }
+.tour-skip:hover { color: var(--text); }
+.tour-dots { display: flex; gap: 6px; margin-bottom: 14px; }
+.tour-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
+.tour-dots span.on { background: var(--accent); width: 18px; border-radius: 999px; }
+.tour-actions { display: flex; justify-content: flex-end; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .tour-spotlight { transition: none; } }
+
+header.top nav.main { margin-left: auto; }
+/* Step-by-step guide */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.guide { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; align-items: start; }
+.guide-steps { padding: 8px; position: sticky; top: 16px; }
+.guide-steps ol { list-style: none; margin: 0; padding: 0; }
+.guide-step {
+  width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; position: relative;
+  background: transparent; color: var(--text); font-weight: 500; padding: 8px 10px; border-radius: 8px;
+}
+.guide-step:hover { background: var(--bg); }
+.guide-step.current { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.guide-num {
+  flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--border); font-size: 0.8rem; font-variant-numeric: tabular-nums; background: var(--surface);
+}
+.guide-step.current .guide-num { border-color: var(--accent); }
+.guide-step.done .guide-num { background: var(--accent); border-color: var(--accent); color: #fff; }
+.guide-body { min-width: 0; }
+.guide-progress { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.guide-title { font-size: 1.4rem; margin: 0 0 8px; text-wrap: balance; }
+.guide-title:focus { outline: none; }
+.guide-body > p { max-width: 65ch; }
+.guide-facts { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+.guide-facts > div { flex: 1 1 180px; background: var(--bg); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.guide-todo { padding-left: 20px; margin: 0 0 16px; max-width: 65ch; }
+.guide-todo li + li { margin-top: 6px; }
+.guide-tip { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; font-size: 0.95rem; }
+.guide-links { display: flex; gap: 8px; flex-wrap: wrap; }
+.button.secondary-link { background: transparent; color: var(--accent); border: 1px solid var(--border); font-weight: 500; }
+.guide-nav { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 16px; margin-top: 8px; }
+@media (max-width: 760px) {
+  .guide { grid-template-columns: minmax(0, 1fr); }
+  .guide-steps { position: static; min-width: 0; }
+  .guide-steps ol { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+  .guide-step { width: auto; }
+  .guide-step:not(.current) > span:not(.guide-num) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .guide-step.current > span:not(.guide-num):not(.sr-only) { white-space: nowrap; }
+}
+
+/* True monthly cost & what-if scenarios */
+:root {
+  --ok: #1f7a4d; --ok-bg: #e4f3ea;
+  --tight: #8a5a00; --tight-bg: #fff2d9;
+  --risk: #a3302b; --risk-bg: #fbe5e3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ok: #7fd3a6; --ok-bg: #173226;
+    --tight: #f1c66f; --tight-bg: #3a2c12;
+    --risk: #f2948e; --risk-bg: #3d1c1a;
+  }
+}
+.monthly { margin-top: 40px; }
+.section-title { font-size: 1.4rem; margin: 32px 0 4px; }
+.monthly > .section-title:first-child { margin-top: 0; }
+.verdict { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.95rem; }
+.verdict-pill { font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--surface); }
+.verdict-comfortable { background: var(--ok-bg); color: var(--ok); }
+.verdict-tight { background: var(--tight-bg); color: var(--tight); }
+.verdict-stretched { background: var(--risk-bg); color: var(--risk); }
+td.neg { color: var(--risk); }
+.budget-bars { display: flex; flex-direction: column; gap: 6px; margin: 14px 0 6px; }
+.budget-bar { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 0.8rem; color: var(--muted); }
+.budget-bar > div { height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+.budget-bar i { display: block; height: 100%; border-radius: 999px; }
+.bar-income { background: var(--accent); }
+.bar-housing { background: var(--tight); }
+.bar-out { background: var(--muted); }
+.bill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 16px; margin-top: 12px; }
+.fund-card { margin-bottom: 16px; max-width: 520px; }
+.scenarios { margin-bottom: 12px; }
+.scenario { border-top: 4px solid var(--border); }
+.scenario-ok { border-top-color: var(--ok); }
+.scenario-tight { border-top-color: var(--tight); }
+.scenario-risk { border-top-color: var(--risk); }
+.scenario-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.scenario-head h3 { margin: 0; }
+.status { font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.status-ok { background: var(--ok-bg); color: var(--ok); }
+.status-tight { background: var(--tight-bg); color: var(--tight); }
+.status-risk { background: var(--risk-bg); color: var(--risk); }
+.scenario-headline { font-weight: 600; margin: 10px 0 4px; }
+.scenario-action { border-top: 1px solid var(--border); padding-top: 8px; margin-bottom: 0; }
+.grid.scenarios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 640px) { .grid.scenarios { grid-template-columns: minmax(0, 1fr); } }
+
+.preview-banner { font-size: 0.8rem; background: var(--accent-soft); color: var(--accent); padding: 6px 12px; border-radius: 8px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <a class="brand" href="#plan">Key<span>stone</span></a>
+    <nav class="main" aria-label="Main">
+      <a href="#plan" data-v="plan">My plan</a>
+      <a href="#guide" data-v="guide">Guide</a>
+      <a href="#afford" data-v="afford">Afford</a>
+      <a href="#save" data-v="save">Save</a>
+      <a href="#homes" data-v="homes">Homes</a>
+      <a href="#tracker" data-v="tracker">Tracker</a>
+      <a href="#learn" data-v="learn">Learn</a>
+      <a href="#helper" data-v="helper">Ask AI</a>
+    </nav>
+    <button type="button" class="tour-trigger" id="tour-btn">Tour</button>
+  </header>
+  <main>
+
+  <!-- PLAN -->
+  <section class="view" id="v-plan">
+    <h1>Your plan to buy</h1>
+    <p class="lede">Tell us a little about you. Everything stays on this device. Rough numbers are fine; you can change them any time.</p>
+    <div class="grid">
+      <section class="card" data-tour="plan-form">
+        <h2>About you</h2>
+        <div class="field"><label for="nation">Where are you buying?</label>
+          <select id="nation" data-k="nation">
+            <option value="england">England</option><option value="northern-ireland">Northern Ireland</option>
+            <option value="scotland">Scotland</option><option value="wales">Wales</option>
+          </select></div>
+        <label class="check"><input type="checkbox" data-k="jointPurchase"> Buying with someone else</label>
+        <div class="field"><label for="i1">Your yearly income (before tax)</label><input id="i1" type="number" min="0" step="1000" data-k="income1"></div>
+        <div class="field" id="i2wrap"><label for="i2">Their yearly income (before tax)</label><input id="i2" type="number" min="0" step="1000" data-k="income2"></div>
+        <div class="field"><label for="sv">Savings so far</label><input id="sv" type="number" min="0" step="100" data-k="savings"></div>
+        <div class="field"><label for="ms">Saving each month</label><input id="ms" type="number" min="0" step="50" data-k="monthlySaving"></div>
+        <div class="field"><label for="tp">Price of home you're aiming for</label><input id="tp" type="number" min="0" step="5000" data-k="targetPrice"></div>
+        <div class="field"><label for="dp">Deposit</label>
+          <select id="dp" data-k="depositPct"><option value="0.05">5%</option><option value="0.1">10%</option><option value="0.15">15%</option><option value="0.2">20%</option><option value="0.25">25%</option></select></div>
+        <div class="field"><label for="rn">Rent you pay now (monthly)</label><input id="rn" type="number" min="0" step="50" data-k="currentRent"></div>
+        <label class="check"><input type="checkbox" data-k="hasLisa"> I'm saving in a Lifetime ISA</label>
+      </section>
+      <div class="stack" data-tour="plan-summary">
+        <section class="card"><div class="stat-label">You may be able to borrow around</div><div class="stat" id="p-range"></div><p class="small" id="p-loan"></p></section>
+        <section class="card"><div class="stat-label">Cash needed upfront</div><div class="stat" id="p-total"></div>
+          <div class="progress"><div id="p-bar"></div></div><p class="small" id="p-when"></p><a href="#afford" class="small">See the full cost breakdown →</a></section>
+        <section class="card"><div class="stat-label">Buying journey</div><div class="stat" id="p-steps"></div><a href="#tracker" class="small">Open the tracker →</a></section>
+        <section class="card"><h2>Got a question?</h2><p class="small">Ask our AI helper anything about buying your first home, from stamp duty to surveys.</p><a href="#helper" class="button">Ask the helper</a></section>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- GUIDE -->
+  <section class="view" id="v-guide" hidden>
+    <h1>Step-by-step guide</h1>
+    <p class="lede" id="g-lede"></p>
+    <div class="guide">
+      <nav class="guide-steps card" aria-label="Guide steps" data-tour="guide-steps"><ol id="g-list"></ol></nav>
+      <article class="card guide-body" aria-live="polite">
+        <div class="guide-progress"><span class="small" id="g-count"></span><div class="progress" aria-hidden="true"><div id="g-bar"></div></div></div>
+        <h2 class="guide-title" id="g-title" tabindex="-1"></h2>
+        <p id="g-summary"></p>
+        <div class="guide-facts"><div><span class="stat-label">Typical time</span><strong id="g-time"></strong></div><div><span class="stat-label">Typical cost</span><strong id="g-cost"></strong></div></div>
+        <h3>What to do</h3>
+        <ul class="guide-todo" id="g-todo"></ul>
+        <p class="guide-tip"><strong>Tip:</strong> <span id="g-tip"></span></p>
+        <p class="small" id="g-scot" hidden>This step is shown as it works in Scotland.</p>
+        <div class="guide-links" id="g-links"></div>
+        <label class="check" style="margin-top:16px"><input type="checkbox" id="g-done"> I've done this step (ticks it off in your tracker)</label>
+        <div class="guide-nav"><button type="button" class="secondary" id="g-prev">← Previous</button><button type="button" id="g-next"></button></div>
+      </article>
+    </div>
+    <p class="small" style="margin-top:16px">General guidance only. Your broker, conveyancer or solicitor will advise on your situation. Free, impartial help is available from <a href="https://www.moneyhelper.org.uk/en/homes" target="_blank" rel="noreferrer">MoneyHelper</a>.</p>
+  </section>
+
+  <!-- AFFORD -->
+  <section class="view" id="v-afford" hidden>
+    <h1>What can I afford?</h1>
+    <p class="lede" id="a-lede"></p>
+    <div class="grid">
+      <section class="card">
+        <h2>The home</h2>
+        <div class="field"><label for="a-tp">Property price</label><input id="a-tp" type="number" min="0" step="5000" data-k="targetPrice"></div>
+        <div class="field"><label for="a-dp">Deposit</label><select id="a-dp" data-k="depositPct"></select></div>
+        <div class="field"><label for="a-rate">Mortgage interest rate (%)</label><input id="a-rate" type="number" min="0" max="15" step="0.1" data-m="ratePct"></div>
+        <div class="field"><label for="a-term">Mortgage term (years)</label><input id="a-term" type="number" min="5" max="40" step="1" data-m="termYears"></div>
+        <p class="note" id="a-lisa" hidden></p>
+      </section>
+      <section class="card" data-tour="afford-costs">
+        <h2>Upfront costs</h2>
+        <table class="costs"><tbody id="a-costs"></tbody></table>
+        <p class="small" id="a-relief"></p><p class="note" id="a-note" hidden></p><p class="small" id="a-src"></p>
+      </section>
+      <section class="card">
+        <h2>Monthly costs</h2>
+        <div class="stat-label" id="a-mlabel"></div><div class="stat" id="a-monthly"></div>
+        <p class="small" id="a-stress"></p>
+        <p class="small" id="a-rent"></p>
+        <hr style="border:0;border-top:1px solid var(--border)">
+        <div class="stat-label" id="a-blabel"></div><div class="stat" id="a-range"></div>
+        <p id="a-gap"></p>
+      </section>
+    </div>
+
+    <section class="monthly" aria-labelledby="monthly-h" data-tour="afford-monthly">
+      <h2 id="monthly-h" class="section-title">Your true monthly cost</h2>
+      <p class="lede">The mortgage is only part of it. Here's what owning this home would cost each month, against what you'd take home.</p>
+      <div class="grid">
+        <section class="card" aria-labelledby="pay-h">
+          <h3 id="pay-h">Your take-home pay</h3>
+          <div class="field"><label for="mc-pen1">Pension contribution (% of salary)</label><input id="mc-pen1" type="number" min="0" max="60" step="1" data-b="pensionPct1"></div>
+          <div class="field"><label for="mc-sl1">Student loan</label><select id="mc-sl1" data-b="loan1" class="mc-plan"></select></div>
+          <div id="mc-joint">
+            <div class="field"><label for="mc-pen2">Their pension contribution (%)</label><input id="mc-pen2" type="number" min="0" max="60" step="1" data-b="pensionPct2"></div>
+            <div class="field"><label for="mc-sl2">Their student loan</label><select id="mc-sl2" data-b="loan2" class="mc-plan"></select></div>
+          </div>
+          <table class="costs"><tbody id="mc-pay"></tbody></table>
+          <div class="field"><label for="mc-ov">Your actual take-home (optional)</label><input id="mc-ov" type="number" min="0" step="50" data-b="takeHomeOverride"><span class="hint">Check a payslip and enter the real figure if it's different. Leave at 0 to use the estimate.</span></div>
+          <p class="small" id="mc-src"></p>
+        </section>
+        <section class="card" aria-labelledby="out-h">
+          <h3 id="out-h">Each month</h3>
+          <div class="verdict" id="mc-verdict"><span class="verdict-pill"></span><span></span></div>
+          <table class="costs"><tbody id="mc-lines"></tbody></table>
+          <div class="budget-bars" aria-hidden="true">
+            <div class="budget-bar"><span>Take-home</span><div><i class="bar-income" id="mc-b1"></i></div></div>
+            <div class="budget-bar"><span>Housing</span><div><i class="bar-housing" id="mc-b2"></i></div></div>
+            <div class="budget-bar"><span>Everything</span><div><i class="bar-out" id="mc-b3"></i></div></div>
+          </div>
+          <p class="small" id="mc-share"></p>
+          <details class="faq"><summary>Edit bills and spending</summary>
+            <div class="bill-grid">
+              <div class="field"><label for="mc-ct">Council tax</label><input id="mc-ct" type="number" min="0" step="5" data-b="councilTax"><span class="hint">Check the home's band on your council's website.</span></div>
+              <div class="field"><label for="mc-en">Energy</label><input id="mc-en" type="number" min="0" step="5" data-b="energy"><span class="hint">Higher for homes with a poor EPC rating.</span></div>
+              <div class="field"><label for="mc-wa">Water</label><input id="mc-wa" type="number" min="0" step="5" data-b="water"></div>
+              <div class="field"><label for="mc-in">Home insurance</label><input id="mc-in" type="number" min="0" step="5" data-b="insurance"><span class="hint">Buildings cover is usually a condition of your mortgage.</span></div>
+              <div class="field"><label for="mc-mt">Repairs &amp; maintenance (% of price a year)</label><input id="mc-mt" type="number" min="0" max="5" step="0.5" data-b="maintenancePct" data-pct="1"><span class="hint">1% a year is a common rule of thumb; older homes may need more.</span></div>
+              <div class="field"><label for="mc-lh">Service charge &amp; ground rent</label><input id="mc-lh" type="number" min="0" step="10" data-b="leasehold"><span class="hint">For leasehold flats. Monthly.</span></div>
+              <div class="field"><label for="mc-bb">Broadband</label><input id="mc-bb" type="number" min="0" step="5" data-b="broadband"></div>
+              <div class="field"><label for="mc-ob">Phone, TV licence &amp; other bills</label><input id="mc-ob" type="number" min="0" step="5" data-b="otherBills"></div>
+              <div class="field"><label for="mc-lc">Food, travel &amp; other spending</label><input id="mc-lc" type="number" min="0" step="25" data-b="livingCosts"><span class="hint">Include childcare, car costs and any debt repayments.</span></div>
+            </div>
+            <button type="button" class="secondary" id="mc-reset">Reset bills to typical amounts</button>
+          </details>
+        </section>
+      </div>
+      <h2 class="section-title">What if…?</h2>
+      <p class="lede">Life doesn't always go to plan. See how you'd cope, using the savings you'd have left after buying.</p>
+      <div class="card fund-card">
+        <div class="field"><label for="mc-fund">Savings left after buying</label><input id="mc-fund" type="number" min="0" step="100"><span class="hint" id="mc-fundhint"></span></div>
+        <button type="button" class="secondary" id="mc-fundauto" hidden>Work it out from my plan</button>
+        <p class="small" style="margin-bottom:0" id="mc-target"></p>
+      </div>
+      <div class="grid scenarios" id="mc-scen"></div>
+      <p class="small">Illustrations only, based on your figures and typical costs. They aren't financial advice. MoneyHelper has a free <a href="https://www.moneyhelper.org.uk/en/everyday-money/budgeting/budget-planner" target="_blank" rel="noreferrer">budget planner</a>.</p>
+    </section>
+  </section>
+
+  <!-- SAVE -->
+  <section class="view" id="v-save" hidden>
+    <h1>Saving for your deposit</h1>
+    <p class="lede" id="s-lede"></p>
+    <div class="grid">
+      <section class="card" data-tour="save-timeline">
+        <h2>Your timeline</h2>
+        <div class="field"><label for="s-ms" id="s-mslabel"></label><input id="s-ms" type="range" min="0" max="3000" step="50" data-k="monthlySaving"></div>
+        <table class="costs"><tbody id="s-table"></tbody></table>
+        <p class="small" id="s-bonus"></p><p class="note" id="s-cap" hidden></p>
+        <p class="small">Projections ignore interest and assume the LISA is open 12 months before you buy.</p>
+      </section>
+      <section class="card"><h2>Schemes that can help</h2><div id="s-schemes"></div>
+        <p class="small" style="margin-top:12px">Schemes change. Check <a href="https://www.gov.uk/affordable-home-ownership-schemes" target="_blank" rel="noreferrer">GOV.UK</a> and <a href="https://www.moneyhelper.org.uk/en/homes" target="_blank" rel="noreferrer">MoneyHelper</a>.</p></section>
+      <section class="card"><h2>Get credit-ready</h2><ul class="small">
+        <li>Register on the electoral roll at your current address.</li><li>Check your credit file with all three agencies and fix errors.</li>
+        <li>Keep credit card balances low and pay everything on time.</li><li>Avoid new credit applications in the months before you apply.</li>
+        <li>Lenders review bank statements, so keep spending steady.</li></ul></section>
+    </div>
+  </section>
+
+
+  <!-- HOMES -->
+  <section class="view" id="v-homes" hidden>
+    <h1>Find &amp; compare homes</h1>
+    <p class="lede">Search Zoopla within your budget, then save homes you like to see what each would really cost you.</p>
+    <div class="grid">
+      <section class="card" data-tour="homes-search">
+        <h2>Search on Zoopla</h2>
+        <div class="field"><label for="z-loc">Area, town or postcode</label><input id="z-loc" type="text" placeholder="e.g. Leeds"></div>
+        <div class="field"><label for="z-type">Type</label><select id="z-type"><option value="property">Any type</option><option value="houses">Houses</option><option value="flats">Flats</option></select></div>
+        <div class="field"><label for="z-beds">Bedrooms (minimum)</label><select id="z-beds"><option value="0">Any</option><option value="1">1+</option><option value="2" selected>2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option></select></div>
+        <div class="field"><label for="z-max">Maximum price</label><input id="z-max" type="number" min="0" step="5000"><span class="hint" id="z-hint"></span></div>
+        <div><a class="button" id="z-go" target="_blank" rel="noopener noreferrer">Search Zoopla ↗</a></div>
+        <p class="small">Opens Zoopla in a new tab. Found something? Save it here.</p>
+      </section>
+      <section class="card" data-tour="homes-save">
+        <h2>Save a home</h2>
+        <form id="hf">
+          <div class="field"><label for="hf-url">Zoopla link (optional)</label><input id="hf-url" type="text" inputmode="url" placeholder="https://www.zoopla.co.uk/for-sale/details/…"></div>
+          <div class="field"><label for="hf-name">Name or address</label><input id="hf-name" type="text" maxlength="120" placeholder="e.g. 2-bed flat, Chapel Street"></div>
+          <div class="field"><label for="hf-price">Asking price</label><input id="hf-price" type="number" min="0" step="1000"></div>
+          <div class="field"><label for="hf-beds">Bedrooms</label><input id="hf-beds" type="number" min="0" max="10" value="2"></div>
+          <div class="field"><label for="hf-ten">Tenure</label><select id="hf-ten"><option value="freehold">Freehold</option><option value="leasehold">Leasehold</option><option value="share-of-freehold">Share of freehold</option></select></div>
+          <div id="hf-lh" hidden>
+            <div class="field"><label for="hf-lease">Years left on lease</label><input id="hf-lease" type="number" min="0" max="999" value="0"><span class="hint">Leave at 0 if the listing doesn't say.</span></div>
+            <div class="field"><label for="hf-sc">Service charge (per year)</label><input id="hf-sc" type="number" min="0" step="50" value="0"></div>
+            <div class="field"><label for="hf-gr">Ground rent (per year)</label><input id="hf-gr" type="number" min="0" step="10" value="0"></div>
+          </div>
+          <div class="field"><label for="hf-epc">EPC rating</label><select id="hf-epc"><option value="">Not known</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select></div>
+          <p class="note" id="hf-err" hidden></p>
+          <button type="submit">Save home</button>
+        </form>
+      </section>
+    </div>
+    <h2 style="margin-top:32px">Saved homes</h2>
+    <div id="h-list"></div>
+    <p class="small" style="margin-top:16px">Keystone isn't affiliated with Zoopla. Check details with the agent and your conveyancer; figures are estimates.</p>
+  </section>
+
+  <!-- TRACKER -->
+  <section class="view" id="v-tracker" hidden>
+    <h1>Your buying journey</h1>
+    <p class="lede">Tick things off as you go. Most purchases take 3–6 months from offer accepted to completion.</p>
+    <section class="card" style="margin-bottom:16px" data-tour="tracker-progress"><div class="stat-label" id="t-count"></div><div class="progress"><div id="t-bar"></div></div><p class="small" id="t-next" style="margin-bottom:0"></p></section>
+    <div class="stack" id="t-stages"></div>
+  </section>
+
+  <!-- LEARN -->
+  <section class="view" id="v-learn" hidden>
+    <h1>Learn the basics</h1>
+    <p class="lede">Plain-English answers to the things first-time buyers ask most. Can't find yours? <a href="#helper">Ask the AI helper</a>.</p>
+    <div class="grid"><section class="card"><h2>Common questions</h2><div id="l-faq"></div></section>
+      <section class="card"><h2>Jargon buster</h2><div id="l-gloss"></div></section></div>
+  </section>
+
+  <!-- HELPER -->
+  <section class="view" id="v-helper" hidden>
+    <div class="chat">
+      <div class="chat-tools">
+        <h1 style="margin:0">Ask the helper</h1>
+        <button class="secondary" id="h-new" hidden>New chat</button>
+      </div>
+      <div class="preview-banner">Preview: in this panel the helper answers from Keystone's built-in guides and your plan. In the full app, Claude answers any question.</div>
+      <div class="chat-log" id="h-log" aria-live="polite"></div>
+      <form class="chat-form" id="h-form" data-tour="helper-input">
+        <textarea id="h-q" rows="1" maxlength="4000" placeholder="Ask a question…" aria-label="Your question"></textarea>
+        <button type="submit" id="h-send">Send</button>
+      </form>
+      <p class="small" style="margin:6px 0 0">Answers are general information, not financial advice. Check important figures on GOV.UK or with an FCA-authorised broker or your conveyancer.</p>
+    </div>
+  </section>
+
+  </main>
+</div>
+<script>
+// ---- Rules (mirrors lib/rules.ts) ----
+const SDLT = {
+  name: "Stamp Duty Land Tax", short: "SDLT", from: "2025-04-01", due: 14,
+  standard: [[125000, 0], [250000, 0.02], [925000, 0.05], [1500000, 0.1], [Infinity, 0.12]],
+  ftb: [[300000, 0], [500000, 0.05]], cap: 500000,
+  src: "https://www.gov.uk/stamp-duty-land-tax/residential-property-rates",
+};
+const TAX = {
+  england: SDLT, "northern-ireland": SDLT,
+  scotland: { name: "Land and Buildings Transaction Tax", short: "LBTT", from: "2023-12-15", due: 30,
+    standard: [[145000, 0], [250000, 0.02], [325000, 0.05], [750000, 0.1], [Infinity, 0.12]],
+    ftb: [[175000, 0], [250000, 0.02], [325000, 0.05], [750000, 0.1], [Infinity, 0.12]],
+    src: "https://revenue.scot/taxes/land-buildings-transaction-tax/residential-property" },
+  wales: { name: "Land Transaction Tax", short: "LTT", from: "2022-10-10", due: 30,
+    standard: [[225000, 0], [400000, 0.06], [750000, 0.075], [1500000, 0.1], [Infinity, 0.12]],
+    src: "https://www.gov.wales/land-transaction-tax-rates-and-bands" },
+};
+const NATION_LABEL = { england: "England", "northern-ireland": "Northern Ireland", scotland: "Scotland", wales: "Wales" };
+const LISA = { limit: 4000, bonus: 0.25, cap: 450000 };
+const FEES = { legal: 1800, searches: 350, survey: 600, lender: 1000, moving: 600 };
+
+// ---- Calculators (mirror lib/calc.ts) ----
+const gbp = (n) => n.toLocaleString("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 });
+function onBands(price, bands) {
+  let tax = 0, lower = 0;
+  for (const [upTo, rate] of bands) { if (price <= lower) break; tax += (Math.min(price, upTo) - lower) * rate; lower = upTo; }
+  return Math.round(tax);
+}
+function propertyTax(price, nation) {
+  const r = TAX[nation], standard = onBands(price, r.standard);
+  if (!r.ftb) return { tax: standard, standard, relief: false, note: `${r.name} has no first-time buyer relief.` };
+  if (r.cap && price > r.cap) return { tax: standard, standard, relief: false, note: `First-time buyer relief is not available above ${gbp(r.cap)}.` };
+  const tax = onBands(price, r.ftb);
+  return { tax, standard, relief: tax < standard };
+}
+function monthly(loan, rate, years) {
+  if (loan <= 0) return 0; const n = years * 12, r = rate / 12;
+  return r === 0 ? loan / n : (loan * r) / (1 - Math.pow(1 + r, -n));
+}
+function costs(p) {
+  const deposit = Math.round(p.targetPrice * p.depositPct), tax = propertyTax(p.targetPrice, p.nation).tax;
+  return { deposit, tax, total: deposit + tax + FEES.legal + FEES.searches + FEES.survey + FEES.lender + FEES.moving };
+}
+function monthsTo(target, saved, perMonth, lisa) {
+  if (saved >= target) return 0; if (perMonth <= 0) return null;
+  let b = saved; const lm = lisa ? Math.min(perMonth, LISA.limit / 12) : 0;
+  for (let m = 1; m <= 600; m++) { b += perMonth + lm * LISA.bonus; if (b >= target) return m; }
+  return null;
+}
+const income = (p) => p.income1 + (p.jointPurchase ? p.income2 : 0);
+const readyDate = (m) => m === null ? "—" : m === 0 ? "Now" : (() => { const d = new Date(); d.setMonth(d.getMonth() + m); return d.toLocaleDateString("en-GB", { month: "long", year: "numeric" }); })();
+
+// ---- State ----
+function load(key, init) { try { return { ...init, ...JSON.parse(localStorage.getItem(key) || "{}") }; } catch { return { ...init }; } }
+function store(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} }
+const p = load("ftb.profile", { nation: "england", jointPurchase: false, income1: 40000, income2: 0, savings: 10000, monthlySaving: 600, targetPrice: 250000, depositPct: 0.1, currentRent: 1100, hasLisa: false });
+const m = load("ftb.mortgage", { ratePct: 4.5, termYears: 30 });
+const done = load("ftb.tracker", {});
+const $ = (id) => document.getElementById(id);
+
+// ---- Static content ----
+const STAGES = [
+  ["Save & prepare", [["Register on the electoral roll", "Lenders use it to confirm your address."], ["Check your credit file", "Free reports from Experian, Equifax and TransUnion. Fix errors early."], ["Consider a Lifetime ISA", "25% bonus on up to £4,000 a year. Must be open 12 months before use; property cap £450,000."], ["Work out your budget", "Use the affordability calculator, including tax and fees."]]],
+  ["Get mortgage-ready", [["Gather documents", "Photo ID, proof of address, 3 months' payslips, P60, 3–6 months' bank statements. Self-employed: 2–3 years' SA302s or tax year overviews."], ["Speak to a mortgage broker", "A whole-of-market, FCA-authorised broker can compare lenders for you."], ["Get an Agreement in Principle", "Shows sellers and agents what you can borrow. Usually valid 30–90 days.", "1–2 days"]]],
+  ["Find a home & offer", [["View properties", "Check for damp, roof condition, windows, boiler age, and for flats the lease and service charge."], ["Make an offer", "Have your AIP and proof of deposit ready. In Scotland, offers are usually made through a solicitor, often by a closing date."], ["Offer accepted", "The agent issues a memorandum of sale to both sides' conveyancers."]]],
+  ["Conveyancing & mortgage", [["Instruct a conveyancer or solicitor", "They will run ID and source-of-funds checks.", "Week 1"], ["Submit full mortgage application", "Your broker submits it; the lender orders a valuation.", "Weeks 1–2"], ["Book a survey", "RICS Level 1 (condition), Level 2 (most homes) or Level 3 (older or unusual). In Scotland the seller provides a Home Report.", "Weeks 2–4"], ["Searches & enquiries", "Local authority, water/drainage and environmental searches; questions to the seller's side.", "Weeks 2–8"], ["Receive mortgage offer", "Check the expiry date, usually 3–6 months.", "Weeks 2–6"], ["Review report on title & sign contract", "Read it carefully; ask about anything unclear, especially leasehold terms."]]],
+  ["Exchange & complete", [["Exchange contracts", "Now legally binding (England, Wales & NI). Deposit transferred. Arrange buildings insurance from exchange.", "Weeks 8–16"], ["Completion day", "Money transfers to the seller; you collect the keys. Usually 1–4 weeks after exchange."], ["Property tax return filed", "Your conveyancer files SDLT within 14 days (LBTT/LTT within 30 days)."], ["Move in & settle", "Update your address, set up council tax, utilities and broadband, and take meter readings."]]],
+];
+const STEPS = STAGES.flatMap(([, s]) => s.map((x) => x[0]));
+const SCHEMES = [
+  ["Lifetime ISA", "Save up to £4,000 a tax year and the government adds 25% (up to £1,000). Open it aged 18–39. For a first home up to £450,000, with the account open at least 12 months. Withdrawing for anything else costs 25%."],
+  ["95% mortgages", "Some lenders offer mortgages with a 5% deposit, supported by a government guarantee. Rates are usually higher than with a bigger deposit and you'll have less equity if prices fall."],
+  ["Shared Ownership", "Buy a share of a home (often 10–75%) from a housing association and pay rent on the rest. You can usually buy more shares later (staircasing). Homes are leasehold, with service charges."],
+  ["Family help", "A gifted deposit needs a signed gift letter confirming it's not a loan. Guarantor and family-assisted mortgages let relatives support your application with their income or savings."],
+  ["Help to Buy ISA (existing savers only)", "Closed to new savers since 2019. If you have one you can pay in until November 2029 and must claim the bonus by 1 December 2030."],
+];
+const FAQ = [
+  ["How long does buying take?", "Usually 3–6 months from offer accepted to completion. Chains, leasehold enquiries and mortgage delays are the most common reasons it takes longer."],
+  ["Do I need a mortgage broker?", "No, but a whole-of-market broker can compare many lenders and help with complex situations like self-employment. Check they're FCA-authorised and ask how they're paid."],
+  ["What's the difference between a valuation and a survey?", "A valuation is for the lender, to check the home is worth the loan. A survey is for you, to check its condition. Always consider getting a survey."],
+  ["Can I use gifted money for my deposit?", "Yes, most lenders accept gifts from family. They'll need a signed gift letter and proof of where the money came from."],
+  ["When do I pay stamp duty?", "Your conveyancer usually files and pays it for you. In England and NI it's due within 14 days of completion; in Scotland and Wales, within 30 days."],
+];
+const GLOSSARY = [
+  ["Agreement in Principle (AIP)", "A lender's statement of how much it might lend you, based on a quick check. Also called a Decision in Principle (DIP) or Mortgage in Principle."],
+  ["Loan to value (LTV)", "Your mortgage as a percentage of the property's value. A 10% deposit means 90% LTV. Lower LTV usually gets better rates."],
+  ["Conveyancing", "The legal work of transferring ownership, done by a licensed conveyancer or solicitor."],
+  ["Searches", "Checks your conveyancer orders with the council, water company and others to spot problems like planned roads or flood risk."],
+  ["Exchange of contracts", "When the sale becomes legally binding in England, Wales and Northern Ireland. You pay your deposit and fix a completion date."],
+  ["Completion", "The day the money reaches the seller and you get the keys."],
+  ["Missives", "In Scotland, the letters between solicitors that form the binding contract."],
+  ["Home Report", "In Scotland, a survey, energy report and questionnaire the seller must provide before marketing."],
+  ["Freehold", "You own the building and the land it stands on, with no end date."],
+  ["Leasehold", "You own the right to live in the property for a set number of years. Common for flats. Watch for short leases, ground rent and service charges."],
+  ["Chain", "A line of linked sales and purchases. First-time buyers are 'chain-free' at the bottom, which sellers like."],
+  ["Gazumping", "When a seller accepts a higher offer after already accepting yours (in England and Wales, before exchange)."],
+  ["Fixed vs tracker", "A fixed rate stays the same for a set period. A tracker moves with the Bank of England base rate."],
+  ["Early repayment charge (ERC)", "A fee for paying off or leaving your mortgage during a deal period."],
+  ["RICS survey levels", "Level 1 is a basic condition report, Level 2 suits most conventional homes, Level 3 is a detailed building survey for older or unusual properties."],
+];
+
+// Build DOM helpers (textContent only, no innerHTML with data)
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v); }
+  for (const k of kids) if (k != null) e.append(k);
+  return e;
+}
+function details(list, host) { for (const [q, a] of list) host.append(el("details", { class: "faq" }, el("summary", { text: q }), el("p", { text: a }))); }
+details(SCHEMES, $("s-schemes")); details(FAQ, $("l-faq")); details(GLOSSARY, $("l-gloss"));
+
+// Tracker
+STAGES.forEach(([title, steps], i) => {
+  const ul = el("ul", { class: "steps" });
+  for (const [t, d, typ] of steps) {
+    const id = "st-" + t.replace(/\W+/g, "-").toLowerCase();
+    const cb = el("input", { type: "checkbox", id }); cb.checked = !!done[t];
+    const li = el("li", {}, cb, el("label", { for: id }, el("h3", { text: t }, typ ? el("span", { class: "pill", text: typ }) : null), el("span", { class: "small", text: d })));
+    li.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", () => { done[t] = cb.checked; li.classList.toggle("done", cb.checked); store("ftb.tracker", done); render(); });
+    ul.append(li);
+  }
+  $("t-stages").append(el("section", { class: "card" }, el("h2", { text: `${i + 1}. ${title}` }), ul));
+});
+
+// Inputs bound to profile / mortgage
+function bindInputs() {
+  document.querySelectorAll("[data-k]").forEach((inp) => {
+    const k = inp.dataset.k;
+    inp.addEventListener("input", () => {
+      if (inp.type === "checkbox") p[k] = inp.checked;
+      else if (k === "nation") p[k] = inp.value;
+      else p[k] = Math.max(0, Number(inp.value) || 0);
+      store("ftb.profile", p); render(inp);
+    });
+  });
+  document.querySelectorAll("[data-m]").forEach((inp) => {
+    inp.addEventListener("input", () => { m[inp.dataset.m] = Math.max(0, Number(inp.value) || 0); store("ftb.mortgage", m); render(inp); });
+  });
+}
+
+function setRows(tbody, rows) {
+  tbody.replaceChildren(...rows.map(([a, b, total]) => el("tr", total ? { class: "total" } : {}, el("td", { text: a }), el("td", { text: b }))));
+}
+
+function render(active) {
+  if (typeof renderMonthly === "function" && bset) queueMicrotask(() => renderMonthly());
+  // sync inputs
+  document.querySelectorAll("[data-k]").forEach((inp) => {
+    if (inp === active) return; const v = p[inp.dataset.k];
+    if (inp.type === "checkbox") inp.checked = v; else inp.value = v;
+  });
+  document.querySelectorAll("[data-m]").forEach((inp) => { if (inp !== active) inp.value = m[inp.dataset.m]; });
+  $("i2wrap").hidden = !p.jointPurchase;
+
+  const inc = income(p), low = inc * 4, high = inc * 4.5, c = costs(p), loan = p.targetPrice - c.deposit;
+  const tx = propertyTax(p.targetPrice, p.nation), rule = TAX[p.nation];
+  const lisaOk = p.hasLisa && p.targetPrice <= LISA.cap;
+
+  // Plan
+  $("p-range").textContent = `${gbp(low)} – ${gbp(high)}`;
+  $("p-loan").textContent = `Based on 4–4.5× income. You need to borrow ${gbp(loan)} for this home.${loan > high ? " That's above the typical range." : ""}`;
+  $("p-total").textContent = gbp(c.total);
+  $("p-bar").style.width = Math.min(100, Math.round((p.savings / c.total) * 100)) + "%";
+  const mo = monthsTo(c.total, p.savings, p.monthlySaving, lisaOk);
+  $("p-when").textContent = mo === 0 ? "You have enough saved for the deposit and costs." : mo === null ? "Add a monthly saving amount to see when you'll be ready." : `At this rate you'll be ready in about ${mo} month${mo === 1 ? "" : "s"}${lisaOk ? " (including LISA bonus)" : ""}.`;
+  const dc = STEPS.filter((s) => done[s]).length;
+  $("p-steps").textContent = `${dc} / ${STEPS.length} steps`;
+
+  // Afford
+  $("a-lede").textContent = `An illustration for a home in ${NATION_LABEL[p.nation]}. Lenders make their own decisions, so speak to an FCA-authorised mortgage broker before you rely on these numbers.`;
+  const dpSel = $("a-dp");
+  dpSel.replaceChildren(...[0.05, 0.1, 0.15, 0.2, 0.25].map((d) => { const o = el("option", { value: d, text: `${Math.round(d * 100)}% (${gbp(p.targetPrice * d)})` }); return o; }));
+  dpSel.value = p.depositPct;
+  setRows($("a-costs"), [["Deposit", gbp(c.deposit)], [rule.name + (tx.relief ? " (first-time buyer relief)" : ""), gbp(c.tax)], ["Legal fees (estimate)", gbp(FEES.legal)], ["Searches", gbp(FEES.searches)], ["Survey (Level 2)", gbp(FEES.survey)], ["Lender & broker fees", gbp(FEES.lender)], ["Moving", gbp(FEES.moving)], ["Total", gbp(c.total), true]]);
+  $("a-relief").textContent = tx.relief ? `Relief saves you ${gbp(tx.standard - tx.tax)} compared with standard rates.` : "";
+  $("a-note").hidden = !tx.note; $("a-note").textContent = tx.note || "";
+  $("a-src").replaceChildren(`Tax rules from ${rule.from}. `, el("a", { href: rule.src, target: "_blank", rel: "noreferrer", text: "Check the official rates" }), ".");
+  const lisaWarn = p.hasLisa && p.targetPrice > LISA.cap;
+  $("a-lisa").hidden = !lisaWarn; $("a-lisa").textContent = `This price is over the Lifetime ISA limit of ${gbp(LISA.cap)}. Using your LISA for it would mean a 25% withdrawal charge.`;
+  const rate = m.ratePct / 100, term = Math.min(40, Math.max(5, m.termYears || 25));
+  $("a-mlabel").textContent = `Mortgage of ${gbp(loan)} at ${m.ratePct}% over ${term} years`;
+  $("a-monthly").textContent = `${gbp(monthly(loan, rate, term))}/month`;
+  $("a-stress").textContent = `If rates rose by 3%: ${gbp(monthly(loan, rate + 0.03, term))}/month. Lenders check you could cope with this.`;
+  $("a-rent").textContent = `Your rent now: ${gbp(p.currentRent)}/month. Also budget for council tax, buildings insurance, utilities, maintenance (around 1% of the home's value a year), and for leasehold flats, service charge and ground rent.`;
+  $("a-blabel").textContent = `Typical borrowing on ${gbp(inc)} income`;
+  $("a-range").textContent = `${gbp(low)} – ${gbp(high)}`;
+  const gap = $("a-gap");
+  if (loan > high) { gap.className = "note"; gap.textContent = `You'd need to borrow ${gbp(loan - high)} more than the typical maximum. A bigger deposit, a joint purchase or a lower price would close the gap.`; }
+  else { gap.className = "small"; gap.textContent = "Your loan is within the typical range."; }
+
+  // Save
+  const overCap = p.targetPrice > LISA.cap;
+  $("s-lede").textContent = `You need about ${gbp(c.total)} for a ${gbp(p.targetPrice)} home with a ${Math.round(p.depositPct * 100)}% deposit, including tax and fees.`;
+  $("s-mslabel").textContent = `Saving each month: ${gbp(p.monthlySaving)}`;
+  setRows($("s-table"), [["Saved so far", gbp(p.savings)], ["Still to save", gbp(Math.max(0, c.total - p.savings))], ["Ready by (regular savings)", readyDate(monthsTo(c.total, p.savings, p.monthlySaving, false))], ["Ready by (with a Lifetime ISA)", overCap ? "Not eligible" : readyDate(monthsTo(c.total, p.savings, p.monthlySaving, true))]]);
+  const bonus = Math.min(p.monthlySaving * 12, LISA.limit) * LISA.bonus;
+  $("s-bonus").textContent = !overCap && bonus > 0 ? `A Lifetime ISA could add up to ${gbp(bonus)} a year to your savings${p.jointPurchase ? " each, if you both have one" : ""}.` : "";
+  $("s-cap").hidden = !overCap; $("s-cap").textContent = `Your target price is over the ${gbp(LISA.cap)} Lifetime ISA limit, so the bonus wouldn't apply.`;
+
+  // Tracker
+  $("t-count").textContent = `${dc} of ${STEPS.length} steps done`;
+  $("t-bar").style.width = Math.round((dc / STEPS.length) * 100) + "%";
+  const nx = STEPS.find((s) => !done[s]);
+  $("t-next").replaceChildren(...(nx ? ["Next up: ", el("strong", { text: nx })] : ["All done. Enjoy your new home!"]));
+}
+
+// ---- Helper (preview: answers from built-in guides + the user's plan) ----
+const SUGGESTIONS = ["How much stamp duty will I pay as a first-time buyer?", "What's the difference between a survey and a valuation?", "Is a Lifetime ISA worth it for me?", "What happens between offer accepted and getting the keys?", "Should I worry about buying a leasehold flat?", "What documents will a lender ask for?", "Compare the homes I've saved"];
+const turns = [];
+
+function answer(q) {
+  const s = q.toLowerCase(), c = costs(p), tx = propertyTax(p.targetPrice, p.nation), rule = TAX[p.nation];
+  const inc = income(p);
+  if (/stamp|sdlt|lbtt|ltt|land tax|transaction tax/.test(s)) {
+    let a = [`For your ${gbp(p.targetPrice)} target home in ${NATION_LABEL[p.nation]}, ${rule.name} would be about **${gbp(tx.tax)}**.`];
+    if (tx.relief) a.push(`That includes first-time buyer relief, saving you **${gbp(tx.standard - tx.tax)}** compared with standard rates.`);
+    if (tx.note) a.push(tx.note);
+    if (rule === SDLT) a.push("- No tax on the first £300,000\n- 5% on the portion from £300,001 to £500,000\n- Above £500,000, standard rates apply to the whole price");
+    a.push(`Your conveyancer normally files and pays it within ${rule.due} days of completion. Rates can change, so check [the official rates](${rule.src}).`);
+    return a.join("\n\n");
+  }
+  if (/lisa|lifetime isa|\bisa\b/.test(s)) {
+    const bonus = Math.min(p.monthlySaving * 12, LISA.limit) * LISA.bonus;
+    let a = ["A **Lifetime ISA** adds a 25% government bonus to what you save, up to £1,000 a year on £4,000.", "- You must open it aged 18–39\n- It must be open at least 12 months before you buy\n- The home must cost **£450,000 or less**\n- Taking money out for anything else costs 25%, so you'd lose more than the bonus"];
+    a.push(p.targetPrice > LISA.cap ? `Your target price of ${gbp(p.targetPrice)} is over the £450,000 limit, so it wouldn't help for that home.` : `At ${gbp(p.monthlySaving)} a month, it could add about **${gbp(bonus)} a year** to your deposit${p.jointPurchase ? " each, if you both have one" : ""}.`);
+    a.push("Whether it's right for you depends on your plans and timescale. MoneyHelper has a good guide, or ask a financial adviser.");
+    return a.join("\n\n");
+  }
+  if (/afford|borrow|how much.*(mortgage|lend)|income/.test(s)) {
+    return `Many lenders lend around **4–4.5× income**. On ${gbp(inc)} that's roughly **${gbp(inc * 4)} – ${gbp(inc * 4.5)}**.\n\nFor a ${gbp(p.targetPrice)} home with a ${Math.round(p.depositPct * 100)}% deposit you'd borrow ${gbp(p.targetPrice - c.deposit)}, and need about **${gbp(c.total)}** in cash for the deposit, tax and fees.\n\nLenders also check your outgoings and whether you could cope if rates rose. A broker can tell you what you'd really get.`;
+  }
+  if (/saved|compare|these homes|my homes/.test(s)) {
+    if (!savedHomes.length) return "You haven't saved any homes yet. Use the **Homes** tab to search Zoopla and save the ones you like, then ask me to compare them.";
+    const lines = savedHomes.slice(0, 10).map((h) => { const a = assess(h); return `- **${h.name}**: cash needed ${gbp(a.total)}, about ${gbp(a.mort + a.lh)}/month${a.flags.some((f) => f[0] === "warn") ? " (has warnings on the Homes tab)" : ""}`; });
+    return `Here's how your saved homes compare on cost:
+
+${lines.join("\n")}
+
+Cost isn't everything: think about commute, condition, lease terms and how long you'll stay. Your conveyancer and a survey will tell you more about each one.`;
+  }
+  if (/document|paperwork|payslip|proof/.test(s)) {
+    return "Lenders usually ask for:\n\n- Photo ID (passport or driving licence)\n- Proof of address\n- Your last 3 months' payslips and latest P60\n- 3–6 months' bank statements\n- Proof of your deposit, and a gift letter if family are helping\n\nIf you're self-employed, expect 2–3 years' SA302s or tax year overviews, or accounts from an accountant.";
+  }
+  if (/leasehold|lease|ground rent|service charge|freehold/.test(s)) {
+    return "Most flats in England and Wales are **leasehold**: you own the right to live there for a set number of years.\n\nThings to check:\n\n- **Lease length:** under about 90 years can make mortgages harder and extending expensive\n- **Ground rent:** look out for amounts that rise over time\n- **Service charge:** what it covers, and any big works planned\n- **Rules:** pets, subletting, alterations\n\nYour conveyancer will review the lease. Ask them to explain anything unusual before you exchange.";
+  }
+  if (/offer accepted|keys|process|timeline|how long|steps|what happens/.test(s)) {
+    return "After your offer is accepted, it usually takes **3–6 months**:\n\n1. Instruct a conveyancer, who runs ID and funds checks\n2. Your broker submits the full mortgage application; the lender values the home\n3. Book a survey\n4. Searches and enquiries\n5. Mortgage offer arrives\n6. Review the report on title and sign the contract\n7. **Exchange** contracts (now legally binding) and pay the deposit\n8. **Completion:** the money moves and you get the keys\n\nThe Tracker tab lets you tick these off.";
+  }
+  for (const [t, d] of [...GLOSSARY, ...FAQ]) {
+    const key = t.toLowerCase().replace(/\(.*?\)/g, "").replace(/[?']/g, "");
+    const words = key.split(/\W+/).filter((w) => w.length > 3);
+    if (words.length && words.filter((w) => s.includes(w)).length >= Math.min(2, words.length)) return `**${t.replace(/\?$/, "")}**\n\n${d}`;
+  }
+  if (/survey|valuation/.test(s)) return `**${FAQ[2][0]}**\n\n${FAQ[2][1]}\n\n${GLOSSARY[14][1]}`;
+  return "That's a great question for the full helper. In the full Keystone app, Claude can answer anything about buying your first home in the UK.\n\nIn this preview I can help with stamp duty, Lifetime ISAs, what you can borrow, documents, leasehold, the buying process, and the terms in the Learn tab.";
+}
+
+function md(text) {
+  const frag = document.createDocumentFragment();
+  const inline = (s, host) => {
+    const re = /\*\*(.+?)\*\*|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g; let last = 0, mm;
+    while ((mm = re.exec(s))) { if (mm.index > last) host.append(s.slice(last, mm.index)); host.append(mm[1] !== undefined ? el("strong", { text: mm[1] }) : el("a", { href: mm[3], target: "_blank", rel: "noreferrer", text: mm[2] })); last = mm.index + mm[0].length; }
+    if (last < s.length) host.append(s.slice(last));
+  };
+  for (const block of text.split(/\n\n+/)) {
+    const lines = block.split("\n");
+    if (lines.every((l) => /^\s*[-*]\s+/.test(l)) || lines.every((l) => /^\s*\d+\.\s+/.test(l))) {
+      const list = el(/^\s*\d/.test(lines[0]) ? "ol" : "ul");
+      for (const l of lines) { const li = el("li"); inline(l.replace(/^\s*([-*]|\d+\.)\s+/, ""), li); list.append(li); }
+      frag.append(list);
+    } else { const pp = el("p"); lines.forEach((l, i) => { if (i) pp.append(el("br")); inline(l, pp); }); frag.append(pp); }
+  }
+  return frag;
+}
+
+function renderChat() {
+  const log = $("h-log");
+  log.replaceChildren();
+  $("h-new").hidden = turns.length === 0;
+  if (!turns.length) {
+    const sug = el("div", { class: "suggestions" });
+    for (const s of SUGGESTIONS) { const b = el("button", { type: "button", text: s }); b.addEventListener("click", () => ask(s)); sug.append(b); }
+    log.append(el("div", { class: "stack" }, el("p", { class: "lede", style: "margin:0", text: "Ask anything about buying your first home in the UK. The helper explains things in plain English. It gives general information, not financial or legal advice." }), sug));
+  }
+  for (const t of turns) {
+    if (t.role === "user") log.append(el("div", { class: "msg user", text: t.content }));
+    else { const d = el("div", { class: "msg assistant" }); if (t.content) d.append(md(t.content)); else d.append(el("span", { class: "typing", text: "Thinking…" })); log.append(d); }
+  }
+  log.scrollTop = log.scrollHeight;
+}
+
+let busy = false;
+function ask(q) {
+  q = q.trim(); if (!q || busy) return;
+  busy = true; $("h-q").value = ""; $("h-send").disabled = true;
+  turns.push({ role: "user", content: q }, { role: "assistant", content: "" });
+  renderChat();
+  const full = answer(q); const last = turns[turns.length - 1]; let i = 0;
+  const tick = () => { i = Math.min(full.length, i + 6); last.content = full.slice(0, i); renderChat(); if (i < full.length) setTimeout(tick, 12); else { busy = false; $("h-send").disabled = false; } };
+  setTimeout(tick, 350);
+}
+$("h-form").addEventListener("submit", (e) => { e.preventDefault(); ask($("h-q").value); });
+$("h-q").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask($("h-q").value); } });
+$("h-new").addEventListener("click", () => { if (!busy) { turns.length = 0; renderChat(); } });
+
+
+
+// ---- True monthly cost & what-if (maths compiled from lib/rules.ts + lib/budget.ts) ----
+const KB = (() => {
+// Effective-dated tax and scheme rules. Every figure the app shows comes from
+// here, so updating after a Budget is a one-file change. Verify against the
+// sources listed before each release.
+
+                                                                           
+
+const NATIONS                                  = [
+  { id: "england", label: "England" },
+  { id: "northern-ireland", label: "Northern Ireland" },
+  { id: "scotland", label: "Scotland" },
+  { id: "wales", label: "Wales" },
+];
+
+                       
+                                                                  
+               
+                                             
+               
+ 
+
+                                  
+               
+                    
+                        
+                   
+                                                  
+                          
+                                                                 
+                                  
+                                               
+                        
+                 
+ 
+
+const SDLT                  = {
+  name: "Stamp Duty Land Tax",
+  shortName: "SDLT",
+  effectiveFrom: "2025-04-01",
+  standard: [
+    { upTo: 125_000, rate: 0 },
+    { upTo: 250_000, rate: 0.02 },
+    { upTo: 925_000, rate: 0.05 },
+    { upTo: 1_500_000, rate: 0.1 },
+    { upTo: Infinity, rate: 0.12 },
+  ],
+  firstTimeBuyer: [
+    { upTo: 300_000, rate: 0 },
+    { upTo: 500_000, rate: 0.05 },
+  ],
+  firstTimeBuyerPriceCap: 500_000,
+  dueWithinDays: 14,
+  source: "https://www.gov.uk/stamp-duty-land-tax/residential-property-rates",
+};
+
+const PROPERTY_TAX                                  = {
+  england: SDLT,
+  "northern-ireland": SDLT,
+  scotland: {
+    name: "Land and Buildings Transaction Tax",
+    shortName: "LBTT",
+    effectiveFrom: "2023-12-15",
+    standard: [
+      { upTo: 145_000, rate: 0 },
+      { upTo: 250_000, rate: 0.02 },
+      { upTo: 325_000, rate: 0.05 },
+      { upTo: 750_000, rate: 0.1 },
+      { upTo: Infinity, rate: 0.12 },
+    ],
+    // Relief raises the nil-rate band to £175,000 (worth up to £600).
+    firstTimeBuyer: [
+      { upTo: 175_000, rate: 0 },
+      { upTo: 250_000, rate: 0.02 },
+      { upTo: 325_000, rate: 0.05 },
+      { upTo: 750_000, rate: 0.1 },
+      { upTo: Infinity, rate: 0.12 },
+    ],
+    dueWithinDays: 30,
+    source: "https://revenue.scot/taxes/land-buildings-transaction-tax/residential-property",
+  },
+  wales: {
+    name: "Land Transaction Tax",
+    shortName: "LTT",
+    effectiveFrom: "2022-10-10",
+    standard: [
+      { upTo: 225_000, rate: 0 },
+      { upTo: 400_000, rate: 0.06 },
+      { upTo: 750_000, rate: 0.075 },
+      { upTo: 1_500_000, rate: 0.1 },
+      { upTo: Infinity, rate: 0.12 },
+    ],
+    // No first-time buyer relief in Wales.
+    dueWithinDays: 30,
+    source: "https://www.gov.wales/land-transaction-tax-rates-and-bands",
+  },
+};
+
+const LIFETIME_ISA = {
+  annualLimit: 4_000,
+  bonusRate: 0.25,
+  maxBonusPerYear: 1_000,
+  propertyPriceCap: 450_000,
+  minAgeToOpen: 18,
+  maxAgeToOpen: 39,
+  contributionsUntilAge: 50,
+  withdrawalCharge: 0.25,
+  monthsBeforeUse: 12,
+  taxYearEnds: "5 April",
+  source: "https://www.gov.uk/lifetime-isa",
+};
+
+/** Typical lender income multiples used for illustration only. */
+const LENDING = {
+  lowMultiple: 4,
+  highMultiple: 4.5,
+  stressAddOn: 0.03,
+  defaultTermYears: 30,
+  defaultRate: 0.045,
+};
+
+/** Indicative one-off costs (£) for a typical purchase. */
+const TYPICAL_COSTS = {
+  legal: 1_800,
+  searches: 350,
+  survey: 600,
+  lenderAndBrokerFees: 1_000,
+  moving: 600,
+};
+
+const RULES_REVIEWED = "2026-12-01";
+
+// ---- Take-home pay (estimates only; the user can override) ----
+// Bands are on taxable income, i.e. after the personal allowance.
+
+                                
+                
+                
+                 
+ 
+
+const PERSONAL_ALLOWANCE = {
+  amount: 12_570,
+  /** Allowance falls by £1 for every £2 of income above this. */
+  taperFrom: 100_000,
+};
+
+const RUK_INCOME_TAX                = {
+  label: "2025/26 rates (England, Wales & NI)",
+  bands: [
+    { upTo: 37_700, rate: 0.2 },
+    { upTo: 125_140, rate: 0.4 },
+    { upTo: Infinity, rate: 0.45 },
+  ],
+  source: "https://www.gov.uk/income-tax-rates",
+};
+
+const INCOME_TAX                                = {
+  england: RUK_INCOME_TAX,
+  wales: RUK_INCOME_TAX,
+  "northern-ireland": RUK_INCOME_TAX,
+  scotland: {
+    label: "2025/26 Scottish rates",
+    bands: [
+      { upTo: 2_827, rate: 0.19 },
+      { upTo: 14_921, rate: 0.2 },
+      { upTo: 31_092, rate: 0.21 },
+      { upTo: 62_430, rate: 0.42 },
+      { upTo: 125_140, rate: 0.45 },
+      { upTo: Infinity, rate: 0.48 },
+    ],
+    source: "https://www.gov.scot/publications/scottish-income-tax-2025-2026-factsheet/",
+  },
+};
+
+/** Employee Class 1 National Insurance (annual thresholds). */
+const NATIONAL_INSURANCE = {
+  primaryThreshold: 12_570,
+  upperEarningsLimit: 50_270,
+  mainRate: 0.08,
+  upperRate: 0.02,
+};
+
+                                                                                          
+
+const STUDENT_LOANS                                                                                               = {
+  plan1: { label: "Plan 1", threshold: 26_065, rate: 0.09 },
+  plan2: { label: "Plan 2", threshold: 28_470, rate: 0.09 },
+  plan4: { label: "Plan 4 (Scotland)", threshold: 32_745, rate: 0.09 },
+  plan5: { label: "Plan 5", threshold: 25_000, rate: 0.09 },
+  postgrad: { label: "Postgraduate loan", threshold: 21_000, rate: 0.06 },
+};
+const STUDENT_LOAN_SOURCE = "https://www.gov.uk/repaying-your-student-loan/what-you-pay";
+
+/** Starting values for monthly bills (£/month), all editable. */
+const BILL_DEFAULTS = {
+  councilTax: 170,
+  energy: 145,
+  water: 40,
+  broadband: 30,
+  insurance: 30,
+  otherBills: 40,
+  livingCosts: 900,
+  maintenancePctOfPrice: 0.01,
+};
+
+/** Assumptions used by the "what if?" scenarios. */
+const SCENARIOS = {
+  rateRise: 0.03,
+  parentalLeaveMonths: 9,
+  /** Roughly statutory maternity/paternity pay per month after the first 6 weeks (2025/26: £187.18 a week). */
+  statutoryPayMonthly: 811,
+  babyCostsMonthly: 250,
+  bigRepair: 3_500,
+  emergencyFundMonthsLow: 3,
+  emergencyFundMonthsHigh: 6,
+};
+
+
+// ---- Take-home pay ----
+
+function onBands(amount        , bands        )         {
+  let total = 0;
+  let lower = 0;
+  for (const b of bands) {
+    if (amount <= lower) break;
+    total += (Math.min(amount, b.upTo) - lower) * b.rate;
+    lower = b.upTo;
+  }
+  return total;
+}
+
+function personalAllowance(income        )         {
+  const over = Math.max(0, income - PERSONAL_ALLOWANCE.taperFrom);
+  return Math.max(0, PERSONAL_ALLOWANCE.amount - over / 2);
+}
+
+function incomeTax(income        , nation        )         {
+  const taxable = Math.max(0, income - personalAllowance(income));
+  return onBands(taxable, INCOME_TAX[nation].bands);
+}
+
+function nationalInsurance(gross        )         {
+  const ni = NATIONAL_INSURANCE;
+  const main = Math.max(0, Math.min(gross, ni.upperEarningsLimit) - ni.primaryThreshold) * ni.mainRate;
+  const upper = Math.max(0, gross - ni.upperEarningsLimit) * ni.upperRate;
+  return main + upper;
+}
+
+function studentLoanRepayment(gross        , plan                 )         {
+  if (plan === "none") return 0;
+  const p = STUDENT_LOANS[plan];
+  return Math.max(0, gross - p.threshold) * p.rate;
+}
+
+                           
+                
+                  
+              
+             
+                      
+                 
+                  
+ 
+
+/** Estimated take-home pay for one employee. Pension is treated as a net-pay
+ * arrangement (taken before income tax, not before NI). */
+function takeHome(gross        , nation        , pensionPct = 0, plan                  = "none")           {
+  const pension = Math.max(0, gross * pensionPct);
+  const tax = incomeTax(gross - pension, nation);
+  const ni = nationalInsurance(gross);
+  const studentLoan = studentLoanRepayment(gross, plan);
+  const yearly = Math.max(0, gross - pension - tax - ni - studentLoan);
+  return { gross, pension, tax, ni, studentLoan, yearly, monthly: yearly / 12 };
+}
+
+// ---- Monthly cost of owning ----
+
+                        
+                     
+                 
+                
+                    
+                    
+                    
+                     
+                      
+                         
+ 
+
+                           
+             
+                
+                 
+                   
+ 
+
+                                 
+                    
+                  
+                    
+                 
+                   
+                       
+                                                 
+ 
+
+function monthlyPicture(opts   
+                          
+                
+               
+                 
+ )                 {
+  const b = opts.bills;
+  const lines             = [
+    { id: "mortgage", label: "Mortgage", amount: opts.mortgageMonthly, housing: true },
+    { id: "councilTax", label: "Council tax", amount: b.councilTax, housing: true },
+    { id: "energy", label: "Energy", amount: b.energy, housing: true },
+    { id: "water", label: "Water", amount: b.water, housing: true },
+    { id: "insurance", label: "Home insurance", amount: b.insurance, housing: true },
+    { id: "maintenance", label: "Repairs & maintenance", amount: (opts.price * b.maintenancePct) / 12, housing: true },
+    { id: "leasehold", label: "Service charge & ground rent", amount: b.leasehold, housing: true },
+    { id: "broadband", label: "Broadband", amount: b.broadband, housing: false },
+    { id: "otherBills", label: "Phone, TV licence & other bills", amount: b.otherBills, housing: false },
+    { id: "livingCosts", label: "Food, travel & other spending", amount: b.livingCosts, housing: false },
+  ].filter((l) => l.amount > 0 || l.id === "mortgage");
+
+  const housing = lines.filter((l) => l.housing).reduce((s, l) => s + l.amount, 0);
+  const outgoings = lines.reduce((s, l) => s + l.amount, 0);
+  const leftOver = opts.income - outgoings;
+  const housingShare = opts.income > 0 ? housing / opts.income : Infinity;
+  const verdict =
+    leftOver < 0 || housingShare > 0.5
+      ? "stretched"
+      : leftOver < opts.income * 0.1 || housingShare > 0.4
+        ? "tight"
+        : "comfortable";
+  return { lines, housing, outgoings, income: opts.income, leftOver, housingShare, verdict };
+}
+
+// ---- What-if scenarios ----
+
+                                             
+
+                           
+                                                       
+                
+                 
+                   
+                 
+                 
+ 
+
+                                
+                          
+               
+                  
+                    
+                          
+                                                                         
+                  
+                  
+                 
+                        
+                                                                        
+                               
+ 
+
+function emergencyFundTarget(p                ) {
+  return {
+    low: p.outgoings * SCENARIOS.emergencyFundMonthsLow,
+    high: p.outgoings * SCENARIOS.emergencyFundMonthsHigh,
+  };
+}
+
+/** How many months a fund lasts against a monthly shortfall (Infinity when there's no shortfall). */
+function monthsCovered(fund        , shortfall        )         {
+  if (shortfall <= 0) return Infinity;
+  return Math.max(0, fund) / shortfall;
+}
+
+const months = (n        ) => (n === Infinity ? "indefinitely" : `${n < 1 ? "under 1" : Math.floor(n)} month${Math.floor(n) === 1 ? "" : "s"}`);
+
+function scenarios(i               )             {
+  const fmt = i.money;
+  const out             = [];
+  const { picture } = i;
+
+  // 1. Interest rates rise when the fixed deal ends.
+  const rise = SCENARIOS.rateRise;
+  const higher = i.monthlyPayment(i.loan, i.ratePct / 100 + rise, i.termYears);
+  const extra = higher - i.mortgageMonthly;
+  const leftAfterRise = picture.leftOver - extra;
+  out.push({
+    id: "rates",
+    title: `Rates rise by ${rise * 100}%`,
+    status: leftAfterRise < 0 ? "risk" : leftAfterRise < picture.income * 0.05 ? "tight" : "ok",
+    headline: `Mortgage goes up ${fmt(extra)} a month to ${fmt(higher)}.`,
+    detail:
+      leftAfterRise >= 0
+        ? `You'd still have about ${fmt(leftAfterRise)} left each month.`
+        : `You'd be ${fmt(-leftAfterRise)} short each month.`,
+    action:
+      leftAfterRise < picture.income * 0.05
+        ? "A longer fixed rate, a bigger deposit or a cheaper home would protect you. Lenders run a similar test."
+        : "You have some room if rates rise. Start looking for a new deal about 6 months before yours ends.",
+  });
+
+  // 2. Losing your job.
+  const remaining = i.joint ? i.income2 : 0;
+  const shortfall = picture.outgoings - remaining;
+  const covered = monthsCovered(i.emergencyFund, shortfall);
+  out.push({
+    id: "jobLoss",
+    title: "You lose your job",
+    status: covered >= 6 ? "ok" : covered >= 3 ? "tight" : "risk",
+    headline:
+      shortfall <= 0
+        ? "Your partner's income would cover your outgoings."
+        : `You'd be ${fmt(shortfall)} short each month.`,
+    detail:
+      shortfall <= 0
+        ? "That's a strong position."
+        : `Your emergency fund of ${fmt(i.emergencyFund)} would last ${months(covered)}.`,
+    action:
+      covered >= 6
+        ? "Good cushion. Keep it topped up after you move in."
+        : "Aim for 3–6 months of outgoings in savings. Income protection insurance can also help; benefits rarely cover mortgage payments quickly.",
+  });
+
+  // 3. Parental leave on statutory pay.
+  const leave = SCENARIOS.parentalLeaveMonths;
+  const leaveIncome = Math.min(i.income1, SCENARIOS.statutoryPayMonthly) + (i.joint ? i.income2 : 0);
+  const leaveShortfall = picture.outgoings + SCENARIOS.babyCostsMonthly - leaveIncome;
+  const leaveCovered = monthsCovered(i.emergencyFund, leaveShortfall);
+  out.push({
+    id: "parentalLeave",
+    title: `${leave} months' parental leave`,
+    status: leaveCovered >= leave ? "ok" : leaveCovered >= leave / 2 ? "tight" : "risk",
+    headline:
+      leaveShortfall <= 0
+        ? "Your income would still cover costs, including a baby."
+        : `On statutory pay you'd be about ${fmt(leaveShortfall)} short each month.`,
+    detail:
+      leaveShortfall <= 0
+        ? `Assumes statutory pay of about ${fmt(SCENARIOS.statutoryPayMonthly)} a month and ${fmt(SCENARIOS.babyCostsMonthly)} a month of baby costs.`
+        : `Over ${leave} months that's ${fmt(leaveShortfall * leave)}; your fund covers ${months(leaveCovered)}.`,
+    action:
+      leaveCovered >= leave
+        ? "You could manage on statutory pay. Check whether your employer pays more."
+        : "Check your employer's parental pay, and save towards the gap before you need it.",
+  });
+
+  // 4. A big repair (no landlord to call).
+  const repair = SCENARIOS.bigRepair;
+  out.push({
+    id: "repair",
+    title: "The boiler breaks",
+    status: i.emergencyFund >= repair * 2 ? "ok" : i.emergencyFund >= repair ? "tight" : "risk",
+    headline: `A new boiler costs around ${fmt(repair)}.`,
+    detail:
+      i.emergencyFund >= repair
+        ? `You could pay from savings and have ${fmt(i.emergencyFund - repair)} left.`
+        : `Your fund of ${fmt(i.emergencyFund)} wouldn't cover it.`,
+    action:
+      i.emergencyFund >= repair * 2
+        ? "Covered. Ask for the boiler's age and service history before you buy."
+        : "Keep a repair fund, and ask the seller about the boiler's age and service history.",
+  });
+
+  return out;
+}
+
+return { takeHome, monthlyPicture, scenarios, emergencyFundTarget, INCOME_TAX, STUDENT_LOANS, STUDENT_LOAN_SOURCE, BILL_DEFAULTS };
+})();
+
+const BDEF = { pensionPct1: 5, pensionPct2: 5, loan1: "none", loan2: "none", takeHomeOverride: 0, emergencyFund: -1,
+  councilTax: KB.BILL_DEFAULTS.councilTax, energy: KB.BILL_DEFAULTS.energy, water: KB.BILL_DEFAULTS.water, broadband: KB.BILL_DEFAULTS.broadband,
+  insurance: KB.BILL_DEFAULTS.insurance, leasehold: 0, otherBills: KB.BILL_DEFAULTS.otherBills, livingCosts: KB.BILL_DEFAULTS.livingCosts,
+  maintenancePct: KB.BILL_DEFAULTS.maintenancePctOfPrice };
+const bset = load("ftb.budget", BDEF);
+const VERDICT = { comfortable: ["Comfortable", "Your housing costs leave room in your budget."], tight: ["Tight", "It works, but there's not much slack. A surprise bill could hurt."], stretched: ["Stretched", "This would stretch you. Think about a cheaper home, a bigger deposit or cutting other costs."] };
+const STATUS = { ok: "You'd cope", tight: "Tight", risk: "At risk" };
+document.querySelectorAll(".mc-plan").forEach((sel) => sel.replaceChildren(el("option", { value: "none", text: "No student loan" }), ...Object.entries(KB.STUDENT_LOANS).map(([id, v]) => el("option", { value: id, text: v.label }))));
+document.querySelectorAll("[data-b]").forEach((inp) => {
+  inp.addEventListener("input", () => {
+    const k = inp.dataset.b;
+    if (inp.tagName === "SELECT") bset[k] = inp.value;
+    else { let v = Math.max(0, Number(inp.value) || 0); if (inp.dataset.pct) v = Math.min(5, v) / 100; if (k.startsWith("pension")) v = Math.min(60, v); bset[k] = v; }
+    store("ftb.budget", bset); renderMonthly(inp);
+  });
+});
+$("mc-fund").addEventListener("input", (e) => { bset.emergencyFund = Math.max(0, Number(e.target.value) || 0); store("ftb.budget", bset); renderMonthly(e.target); });
+$("mc-fundauto").addEventListener("click", () => { bset.emergencyFund = -1; store("ftb.budget", bset); renderMonthly(); });
+$("mc-reset").addEventListener("click", () => { for (const k of ["councilTax", "energy", "water", "broadband", "insurance", "leasehold", "otherBills", "livingCosts", "maintenancePct"]) bset[k] = BDEF[k]; store("ftb.budget", bset); renderMonthly(); });
+function renderMonthly(active) {
+  document.querySelectorAll("[data-b]").forEach((inp) => { if (inp === active) return; const v = bset[inp.dataset.b]; inp.value = inp.dataset.pct ? Math.round(v * 1000) / 10 : v; });
+  $("mc-joint").hidden = !p.jointPurchase;
+  const th1 = KB.takeHome(p.income1, p.nation, bset.pensionPct1 / 100, bset.loan1);
+  const th2 = p.jointPurchase ? KB.takeHome(p.income2, p.nation, bset.pensionPct2 / 100, bset.loan2) : null;
+  const sum = (k) => (th1[k] + (th2 ? th2[k] : 0)) / 12;
+  const estimate = th1.monthly + (th2 ? th2.monthly : 0);
+  const inc = bset.takeHomeOverride > 0 ? bset.takeHomeOverride : estimate;
+  const share1 = estimate > 0 ? th1.monthly / estimate : 1;
+  const rows = [[`Gross pay${th2 ? " (both)" : ""}`, gbp(sum("gross")) + "/mo"], ["Income tax", "−" + gbp(sum("tax"))], ["National Insurance", "−" + gbp(sum("ni"))]];
+  if (sum("pension") > 0) rows.push(["Pension", "−" + gbp(sum("pension"))]);
+  if (sum("studentLoan") > 0) rows.push(["Student loan", "−" + gbp(sum("studentLoan"))]);
+  rows.push(["Estimated take-home", gbp(estimate) + "/mo", true]);
+  setRows($("mc-pay"), rows);
+  const it = KB.INCOME_TAX[p.nation];
+  $("mc-src").replaceChildren(`Estimate using ${it.label}. A student loan counts as an outgoing for lenders, not as debt. `, el("a", { href: it.source, target: "_blank", rel: "noreferrer", text: "Tax rates" }), " · ", el("a", { href: KB.STUDENT_LOAN_SOURCE, target: "_blank", rel: "noreferrer", text: "Student loans" }));
+  const c = costs(p), loan = p.targetPrice - c.deposit, mm = monthly(loan, m.ratePct / 100, m.termYears);
+  const pic = KB.monthlyPicture({ mortgageMonthly: mm, price: p.targetPrice, bills: bset, income: inc });
+  const v = VERDICT[pic.verdict], vd = $("mc-verdict");
+  vd.className = "verdict verdict-" + pic.verdict; vd.children[0].textContent = v[0]; vd.children[1].textContent = v[1];
+  setRows($("mc-lines"), [...pic.lines.map((l) => [l.label, gbp(l.amount)]), ["Total outgoings", gbp(pic.outgoings), true], ["Take-home pay", gbp(pic.income)], [pic.leftOver >= 0 ? "Left over" : "Short by", gbp(Math.abs(pic.leftOver)), true]]);
+  if (pic.leftOver < 0) $("mc-lines").lastElementChild.lastElementChild.className = "neg";
+  const mx = Math.max(pic.income, pic.outgoings, 1);
+  $("mc-b1").style.width = (pic.income / mx) * 100 + "%"; $("mc-b2").style.width = (pic.housing / mx) * 100 + "%"; $("mc-b3").style.width = (pic.outgoings / mx) * 100 + "%";
+  const sp = Math.round(pic.housingShare * 100);
+  $("mc-share").textContent = `Housing costs are ${Number.isFinite(sp) ? sp + "%" : "all"} of your take-home pay. Many people aim to keep this under 35–40%. You pay ${gbp(p.currentRent)} rent now.`;
+  const auto = Math.max(0, p.savings - c.total), fund = bset.emergencyFund >= 0 ? bset.emergencyFund : auto;
+  if ($("mc-fund") !== active) $("mc-fund").value = Math.round(fund);
+  $("mc-fundhint").textContent = bset.emergencyFund >= 0 ? "Your own figure." : `Worked out from your plan: ${gbp(p.savings)} saved minus ${gbp(c.total)} upfront costs.`;
+  $("mc-fundauto").hidden = bset.emergencyFund < 0;
+  const tg = KB.emergencyFundTarget(pic);
+  $("mc-target").textContent = `A safety net of 3–6 months of outgoings would be ${gbp(tg.low)}–${gbp(tg.high)}.` + (fund >= tg.low ? " You're there." : ` You're ${gbp(tg.low - fund)} short of 3 months.`);
+  const res = KB.scenarios({ picture: pic, loan, ratePct: m.ratePct, termYears: m.termYears, mortgageMonthly: mm, income1: inc * share1, income2: inc - inc * share1, joint: p.jointPurchase, emergencyFund: fund, monthlyPayment: monthly, money: gbp });
+  $("mc-scen").replaceChildren(...res.map((sc) => el("article", { class: `card scenario scenario-${sc.status}` },
+    el("div", { class: "scenario-head" }, el("h3", { text: sc.title }), el("span", { class: `status status-${sc.status}`, text: STATUS[sc.status] })),
+    el("p", { class: "scenario-headline", text: sc.headline }), el("p", { class: "small", text: sc.detail }), el("p", { class: "small scenario-action", text: sc.action }))));
+}
+
+// ---- Homes & Zoopla (mirrors lib/zoopla.ts and lib/homes.ts) ----
+const search = load("ftb.search", { location: "", minBeds: 2, propertyType: "property", maxPrice: 0 });
+const savedHomes = (() => { try { const v = JSON.parse(localStorage.getItem("ftb.homes") || "{}"); return Array.isArray(v.items) ? v.items : []; } catch { return []; } })();
+const slug = (l) => l.trim().toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+function zUrl(s) {
+  const u = new URL(`https://www.zoopla.co.uk/for-sale/${s.propertyType}/${slug(s.location) || "uk"}/`);
+  if (s.minBeds > 0) u.searchParams.set("beds_min", String(s.minBeds));
+  if (s.maxPrice > 0) u.searchParams.set("price_max", String(Math.round(s.maxPrice)));
+  return u.toString();
+}
+function normZ(raw) {
+  raw = raw.trim(); if (!raw) return null;
+  try { const u = new URL(raw.startsWith("http") ? raw : "https://" + raw); const h = u.hostname.toLowerCase();
+    if (!/^https?:$/.test(u.protocol) || (h !== "zoopla.co.uk" && h !== "www.zoopla.co.uk")) return null;
+    u.protocol = "https:"; u.hostname = "www.zoopla.co.uk"; u.hash = ""; return u.toString(); } catch { return null; }
+}
+const maxAfford = () => p.depositPct >= 1 ? 0 : Math.floor((income(p) * 4.5) / (1 - p.depositPct) / 5000) * 5000;
+function assess(h) {
+  const dep = Math.round(h.price * p.depositPct), tx = propertyTax(h.price, p.nation);
+  const total = dep + tx.tax + FEES.legal + FEES.searches + FEES.survey + FEES.lender + FEES.moving;
+  const loan = h.price - dep, mort = monthly(loan, m.ratePct / 100, m.termYears);
+  const lh = h.tenure !== "freehold" ? (h.serviceChargeYearly + h.groundRentYearly) / 12 : 0;
+  const flags = [], high = income(p) * 4.5;
+  if (loan > high) flags.push(["warn", `You'd need to borrow about ${gbp(loan - high)} more than the typical maximum for your income.`]);
+  if (p.hasLisa && h.price > LISA.cap) flags.push(["warn", "Over the £450,000 Lifetime ISA limit: using your LISA would mean a 25% withdrawal charge."]);
+  if (tx.note) flags.push(["info", tx.note]);
+  if (h.tenure === "leasehold") {
+    if (h.leaseYears > 0 && h.leaseYears < 80) flags.push(["warn", `Short lease (${h.leaseYears} years). Under 80 years, extending gets much more expensive and many lenders won't lend.`]);
+    else if (h.leaseYears > 0 && h.leaseYears < 90) flags.push(["warn", `Lease of ${h.leaseYears} years. Some lenders want 85–90+ years left; ask about the cost of extending.`]);
+    else if (h.leaseYears === 0) flags.push(["info", "Leasehold: find out how many years are left on the lease."]);
+    if (h.groundRentYearly > 0) flags.push(["info", "Ask whether the ground rent increases over time, and how."]);
+  }
+  if (["E", "F", "G"].includes(h.epc)) flags.push(["warn", `EPC rating ${h.epc}: energy bills are likely to be high, and improvements may be needed.`]);
+  return { dep, tax: tx, total, mort, lh, flags, short: Math.max(0, total - p.savings) };
+}
+function renderHomes() {
+  const mx = search.maxPrice > 0 ? search.maxPrice : maxAfford();
+  $("z-loc").value = search.location; $("z-type").value = search.propertyType; $("z-beds").value = search.minBeds;
+  if (document.activeElement !== $("z-max")) $("z-max").value = mx;
+  $("z-hint").textContent = `Your plan suggests up to ${gbp(maxAfford())} (4.5× income with a ${Math.round(p.depositPct * 100)}% deposit).`;
+  $("z-go").href = zUrl({ ...search, maxPrice: mx });
+  const list = $("h-list");
+  if (!savedHomes.length) { list.replaceChildren(el("p", { class: "small", text: "No saved homes yet." })); return; }
+  const grid = el("div", { class: "grid" });
+  for (const h of savedHomes) {
+    const a = assess(h), tb = el("tbody");
+    const rows = [[`Deposit (${Math.round(p.depositPct * 100)}%)`, gbp(a.dep)], [a.tax.relief ? `${TAX[p.nation].short} (with relief)` : TAX[p.nation].short, gbp(a.tax.tax)], ["Cash needed in total", gbp(a.total)], [`Mortgage (${m.ratePct}%, ${m.termYears} yrs)`, gbp(a.mort) + "/mo"]];
+    if (a.lh > 0) rows.push(["Service charge & ground rent", gbp(a.lh) + "/mo"]);
+    rows.push(["Monthly housing cost", gbp(a.mort + a.lh) + "/mo", true]);
+    setRows(tb, rows);
+    const rm = el("button", { type: "button", class: "secondary", text: "Remove" });
+    rm.addEventListener("click", () => { savedHomes.splice(savedHomes.indexOf(h), 1); storeHomes(); renderHomes(); });
+    const actions = el("div", { style: "display:flex;gap:8px;flex-wrap:wrap" }, h.url ? el("a", { class: "button", href: h.url, target: "_blank", rel: "noopener noreferrer", text: "View on Zoopla ↗" }) : null, rm);
+    grid.append(el("article", { class: "card" },
+      el("h3", { text: h.name }),
+      el("p", { class: "small", style: "margin-top:0", text: `${gbp(h.price)} · ${h.beds} bed · ${h.tenure.replace(/-/g, " ")}${h.epc ? " · EPC " + h.epc : ""}` }),
+      el("table", { class: "costs" }, tb),
+      el("p", { class: "small", text: (a.short > 0 ? `You need ${gbp(a.short)} more saved.` : "You have enough saved for this one.") + ` Rent now: ${gbp(p.currentRent)}/mo.` }),
+      ...a.flags.map(([lvl, t]) => el("p", { class: lvl === "warn" ? "note" : "small", text: t })),
+      actions));
+  }
+  list.replaceChildren(grid);
+}
+const storeHomes = () => store("ftb.homes", { items: savedHomes });
+const saveSearch = () => { store("ftb.search", search); renderHomes(); };
+$("z-loc").addEventListener("input", (e) => { search.location = e.target.value; saveSearch(); });
+$("z-type").addEventListener("change", (e) => { search.propertyType = e.target.value; saveSearch(); });
+$("z-beds").addEventListener("change", (e) => { search.minBeds = Number(e.target.value); saveSearch(); });
+$("z-max").addEventListener("input", (e) => { search.maxPrice = Math.max(0, Number(e.target.value) || 0); saveSearch(); });
+$("hf-ten").addEventListener("change", (e) => { $("hf-lh").hidden = e.target.value === "freehold"; });
+$("hf").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const err = (t) => { $("hf-err").hidden = false; $("hf-err").textContent = t; };
+  const rawUrl = $("hf-url").value; let url = null;
+  if (rawUrl.trim()) { url = normZ(rawUrl); if (!url) return err("That doesn't look like a Zoopla link. Copy it from the address bar of the listing."); }
+  const price = Math.max(0, Number($("hf-price").value) || 0); if (!price) return err("Enter the asking price.");
+  const num = (id) => Math.max(0, Number($(id).value) || 0);
+  const beds = num("hf-beds");
+  savedHomes.unshift({ id: Date.now().toString(36), name: $("hf-name").value.trim() || `${beds}-bed home, ${gbp(price)}`, url, price, beds,
+    tenure: $("hf-ten").value, leaseYears: num("hf-lease"), serviceChargeYearly: num("hf-sc"), groundRentYearly: num("hf-gr"), epc: $("hf-epc").value });
+  storeHomes(); $("hf").reset(); $("hf-lh").hidden = true; $("hf-err").hidden = true; renderHomes();
+});
+
+
+
+// ---- Step-by-step guide (content generated from lib/guide.ts) ----
+const GUIDE = [{"id":"ready","title":"Check you're ready to buy","summary":"Before you start looking, make sure lenders will see you as a good bet. Small fixes now can mean a better mortgage later.","todo":["Register on the electoral roll at your current address.","Check your credit file with Experian, Equifax and TransUnion, and fix any errors.","Pay bills and cards on time, and avoid new credit for a few months.","Think about how long you plan to stay: buying usually makes sense if you'll stay at least a few years."],"time":"1–3 months","cost":"Free","tip":"Lenders read your bank statements. Keep spending steady and avoid gambling transactions in the months before you apply.","tool":{"href":"/","label":"Fill in your plan"},"trackerIds":["electoral","credit"],"question":"How can I improve my chances of getting a mortgage?"},{"id":"budget","title":"Work out your budget","summary":"Your budget is more than the deposit. Add up what you can borrow, what you've saved, and all the costs of buying.","todo":["Estimate what you could borrow (often around 4–4.5× income).","Add up the cash you'll need: deposit, stamp duty, legal fees, survey, searches and moving.","Compare the monthly mortgage with your rent, and check you could cope if rates rose.","Remember ongoing costs: council tax, insurance, bills, maintenance, and service charges for flats."],"time":"An evening","cost":"Free","tip":"Leave a buffer. Many buyers find surprise costs of a few hundred to a few thousand pounds along the way.","tool":{"href":"/afford","label":"Open the cost calculator"},"trackerIds":["budget"],"question":"What costs do first-time buyers usually forget about?"},{"id":"save","title":"Save your deposit","summary":"Most lenders want at least 5% of the price as a deposit, and a bigger deposit usually gets you a better rate.","todo":["Set a monthly saving target and a ready-by date.","Consider a Lifetime ISA: a 25% bonus on up to £4,000 a year, for homes up to £450,000. It must be open 12 months before you use it.","If family are helping, they'll need to sign a gift letter saying it isn't a loan.","Look at schemes such as Shared Ownership if a full purchase is out of reach."],"time":"Months to years","cost":"5–15% of the price, plus fees","tip":"Keep your deposit somewhere easy to access and trace. Lenders and conveyancers will ask where every pound came from.","tool":{"href":"/save","label":"Plan your saving"},"trackerIds":["lisa"],"question":"Is a Lifetime ISA worth it for me?"},{"id":"aip","title":"Get an Agreement in Principle","summary":"An Agreement in Principle (AIP) is a lender's statement of roughly how much it would lend you. Agents and sellers will want to see one before taking your offer seriously.","todo":["Gather documents: photo ID, proof of address, 3 months' payslips, your P60 and recent bank statements.","Self-employed? You'll usually need 2–3 years' SA302s or tax year overviews.","Speak to a whole-of-market, FCA-authorised mortgage broker, or go to a lender directly.","Get your AIP. It usually lasts 30–90 days."],"time":"1–2 days","cost":"Usually free; some brokers charge a fee","tip":"Ask whether the AIP uses a 'soft' or 'hard' credit search. Soft searches don't show to other lenders.","trackerIds":["docs","broker","aip"],"question":"What documents will a lender ask for?"},{"id":"find","title":"Find a home","summary":"Search within your budget, view properties in person, and look past the decor to the things that are expensive to fix.","todo":["Search portals like Zoopla within your price range.","On viewings, check for damp, the roof, windows, the boiler and the electrics.","For flats, ask about the lease length, service charge, ground rent and any planned major works.","Visit the area at different times of day and check the commute."],"time":"Weeks to months","cost":"Free","tip":"Save each home you like and compare the full cost, not just the asking price. A cheaper flat with high service charges can cost more each month.","tool":{"href":"/homes","label":"Search and compare homes"},"trackerIds":["view"],"question":"What should I look for when viewing a property?"},{"id":"offer","title":"Make an offer","summary":"In England, Wales and Northern Ireland you make an offer through the estate agent. It isn't legally binding until contracts are exchanged.","todo":["Decide your offer based on similar sales nearby and how long the home has been on the market.","Tell the agent you're a chain-free first-time buyer with an AIP and your deposit ready.","Make your offer subject to survey and contract.","Once accepted, the agent sends a memorandum of sale to both sides."],"scotland":{"summary":"In Scotland, offers are usually made through a solicitor. Homes are often marketed at 'offers over' a price, sometimes with a closing date for sealed bids.","todo":["Read the Home Report, which the seller must provide. It includes a survey and valuation.","Instruct a solicitor before you offer: they note your interest and submit the offer.","Have your mortgage arranged before a closing date, as offers are compared in one go.","Once your offer is accepted, the solicitors exchange letters called missives."],"tip":"Because the Home Report includes a valuation, use it to judge what to offer and check your lender is happy with the figure."},"time":"Days","cost":"Free","tip":"Being chain-free is a real advantage. Sellers may accept a slightly lower offer from a buyer who can move quickly.","trackerIds":["offer","accepted"],"question":"How much should I offer on a house?"},{"id":"conveyancing","title":"Instruct a conveyancer and apply for your mortgage","summary":"A conveyancer or solicitor handles the legal side. At the same time, your broker submits your full mortgage application.","todo":["Get quotes from a few conveyancers and check what's included.","Complete their ID and source-of-funds checks.","Submit your full mortgage application; the lender will arrange a valuation.","Reply to your conveyancer's questions quickly to keep things moving."],"time":"Weeks 1–2","cost":"Legal fees around £1,500–£2,500; lender fees £0–£1,500","tip":"Ask your conveyancer for regular updates by email. Most delays come from the chain or slow replies to enquiries.","trackerIds":["conveyancer","application"],"question":"How do I choose a conveyancer?"},{"id":"checks","title":"Survey, searches and mortgage offer","summary":"While the lawyers check the legal paperwork, you check the home itself and the lender finalises your mortgage.","todo":["Book a survey: RICS Level 2 suits most homes, Level 3 is better for older or unusual properties.","Your conveyancer orders searches (local authority, water and drainage, environmental) and raises enquiries.","Receive your mortgage offer and note its expiry date.","If the survey finds problems, get quotes and consider renegotiating the price."],"scotland":{"todo":["The Home Report already includes a survey; you can still commission your own if you want more detail.","Your solicitor checks the title and searches.","Receive your mortgage offer and note its expiry date.","Your solicitor negotiates the missives with the seller's solicitor."]},"time":"Weeks 2–8","cost":"Survey £400–£1,500; searches around £300–£450","tip":"Read the survey yourself and call the surveyor with questions. It's the best chance to spot expensive problems before you're committed.","trackerIds":["survey","searches","mortgage-offer","report"],"question":"What's the difference between a survey and a valuation?"},{"id":"exchange","title":"Exchange contracts","summary":"Exchanging contracts makes the purchase legally binding. You pay your deposit and agree a completion date.","todo":["Read your conveyancer's report on title and sign the contract.","Transfer your deposit to your conveyancer (and your Lifetime ISA funds, if using one).","Arrange buildings insurance from the day of exchange.","Agree the completion date and book removals."],"scotland":{"summary":"In Scotland there's no 'exchange'. The deal becomes binding when the missives are concluded, which can happen soon after your offer is accepted.","todo":["Your solicitor concludes the missives, making the deal binding.","Arrange buildings insurance from the date of entry, or earlier if your lender asks.","Send your deposit and any Lifetime ISA funds to your solicitor.","Confirm the date of entry and book removals."],"tip":"Don't commit to anything you can't back out of until your solicitor confirms the missives are concluded."},"time":"Usually 8–16 weeks after your offer","cost":"Your deposit","tip":"Pulling out after exchange usually means losing your deposit, so raise any doubts before you sign.","trackerIds":["exchange"],"question":"What happens if something goes wrong after exchange?"},{"id":"complete","title":"Complete and move in","summary":"On completion day the money is sent to the seller and you get the keys. The home is yours.","todo":["Collect the keys from the estate agent once your conveyancer confirms completion.","Take meter readings and set up council tax, energy, water and broadband.","Update your address with your bank, employer, GP and the DVLA.","Your conveyancer files the property tax return and registers you as the owner."],"time":"Usually 1–4 weeks after exchange","cost":"Stamp duty and removals","tip":"Keep a small fund for the first few months. Boilers and appliances have a habit of breaking just after you move in.","trackerIds":["completion","tax","move"],"question":"What should I do in my first week as a homeowner?"}];
+const TRACKER_TITLE = {"electoral":"Register on the electoral roll","credit":"Check your credit file","lisa":"Consider a Lifetime ISA","budget":"Work out your budget","docs":"Gather documents","broker":"Speak to a mortgage broker","aip":"Get an Agreement in Principle","view":"View properties","offer":"Make an offer","accepted":"Offer accepted","conveyancer":"Instruct a conveyancer or solicitor","application":"Submit full mortgage application","survey":"Book a survey","searches":"Searches & enquiries","mortgage-offer":"Receive mortgage offer","report":"Review report on title & sign contract","exchange":"Exchange contracts","completion":"Completion day","tax":"Property tax return filed","move":"Move in & settle"};
+const TOOL_HASH = { "/": "plan", "/afford": "afford", "/save": "save", "/homes": "homes", "/tracker": "tracker" };
+const gpos = load("ftb.guide", { index: 0 });
+const gStepDone = (st) => st.trackerIds.every((id) => done[TRACKER_TITLE[id]]);
+function renderGuide(focus) {
+  const i = Math.min(Math.max(0, gpos.index), GUIDE.length - 1), raw = GUIDE[i];
+  const sc = p.nation === "scotland" ? raw.scotland : null;
+  const st = { ...raw, summary: sc?.summary ?? raw.summary, todo: sc?.todo ?? raw.todo, tip: sc?.tip ?? raw.tip };
+  $("g-lede").replaceChildren(`How buying your first home works, one step at a time. Showing the process for ${NATION_LABEL[p.nation]}${p.nation === "scotland" ? ", where buying works a little differently" : ""}. You can change this on `, el("a", { href: "#plan", text: "My plan" }), ".");
+  $("g-list").replaceChildren(...GUIDE.map((g, j) => {
+    const d = gStepDone(g);
+    const btn = el("button", { type: "button", class: `guide-step${j === i ? " current" : ""}${d ? " done" : ""}` },
+      el("span", { class: "guide-num", "aria-hidden": "true", text: d ? "✓" : String(j + 1) }), el("span", { text: g.title }), d ? el("span", { class: "sr-only", text: " (done)" }) : null);
+    if (j === i) btn.setAttribute("aria-current", "step");
+    btn.addEventListener("click", () => { gpos.index = j; store("ftb.guide", gpos); renderGuide(true); });
+    return el("li", {}, btn);
+  }));
+  $("g-count").textContent = `Step ${i + 1} of ${GUIDE.length}`;
+  $("g-bar").style.width = ((i + 1) / GUIDE.length) * 100 + "%";
+  $("g-title").textContent = st.title; $("g-summary").textContent = st.summary;
+  $("g-time").textContent = st.time; $("g-cost").textContent = st.cost;
+  $("g-todo").replaceChildren(...st.todo.map((t) => el("li", { text: t })));
+  $("g-tip").textContent = st.tip; $("g-scot").hidden = !sc;
+  const links = [];
+  if (st.tool && TOOL_HASH[st.tool.href]) links.push(el("a", { class: "button", href: "#" + TOOL_HASH[st.tool.href], text: st.tool.label }));
+  const ask = el("a", { class: "button secondary-link", href: "#helper", text: `Ask the helper: “${st.question}”` });
+  ask.addEventListener("click", () => { $("h-q").value = st.question; setTimeout(() => $("h-q").focus(), 0); });
+  links.push(ask);
+  $("g-links").replaceChildren(...links);
+  $("g-done").checked = gStepDone(raw);
+  $("g-prev").disabled = i === 0;
+  $("g-next").textContent = i < GUIDE.length - 1 ? `Next: ${GUIDE[i + 1].title} →` : "See your tracker";
+  if (focus) $("g-title").focus();
+}
+$("g-prev").addEventListener("click", () => { gpos.index = Math.max(0, gpos.index - 1); store("ftb.guide", gpos); renderGuide(true); });
+$("g-next").addEventListener("click", () => {
+  if (gpos.index >= GUIDE.length - 1) { location.hash = "tracker"; return; }
+  gpos.index += 1; store("ftb.guide", gpos); renderGuide(true);
+});
+$("g-done").addEventListener("change", (e) => {
+  const raw = GUIDE[Math.min(gpos.index, GUIDE.length - 1)];
+  for (const id of raw.trackerIds) done[TRACKER_TITLE[id]] = e.target.checked;
+  store("ftb.tracker", done);
+  // keep the tracker checkboxes in sync
+  document.querySelectorAll("#t-stages .steps li").forEach((li) => { const t = li.querySelector("h3").firstChild.textContent; const cb = li.querySelector("input"); cb.checked = !!done[t]; li.classList.toggle("done", cb.checked); });
+  render(); renderGuide(false);
+});
+window.addEventListener("hashchange", () => { if (location.hash === "#guide") renderGuide(false); });
+
+// ---- Onboarding tour (mirrors components/Tour.tsx) ----
+const TOUR = [
+  ["plan", null, "Welcome to Keystone", "Buying your first home is a big step. Keystone helps you work out what you can afford, save your deposit, find homes and keep track of the buying process. This quick tour takes about a minute."],
+  ["guide", "guide-steps", "Follow the step-by-step guide", "New to all this? The guide walks you through buying a home from start to finish, with what to do, typical costs and times at each step."],
+  ["plan", "plan-form", "Start with your plan", "Add your income, savings and the price you're aiming for. Rough numbers are fine, and everything stays on this device."],
+  ["plan", "plan-summary", "See where you stand", "Your plan updates as you type: roughly how much you could borrow, the cash you'll need, and when you could be ready."],
+  ["afford", "afford-costs", "Know the full cost", "There's more to pay than the deposit. See stamp duty (with first-time buyer relief), legal fees, surveys and more, plus your monthly repayments."],
+  ["afford", "afford-monthly", "Check you can really afford it", "See your true monthly cost, including bills and repairs, against your take-home pay. Then test what happens if rates rise, you lose your job or the boiler breaks."],
+  ["save", "save-timeline", "Plan your saving", "Slide your monthly saving to see your ready-by date, and how much faster a Lifetime ISA could get you there."],
+  ["homes", "homes-search", "Search Zoopla within budget", "We fill in a Zoopla search with your area, bedrooms and the price your plan supports. It opens in a new tab."],
+  ["homes", "homes-save", "Save and compare homes", "Found one you like? Save it with a few details from the listing and we'll show what it would really cost, with warnings like short leases."],
+  ["tracker", "tracker-progress", "Track every step", "From getting a mortgage in principle to collecting the keys, tick off each step and always know what's next."],
+  ["helper", "helper-input", "Ask the helper anything", "Stuck on jargon or not sure what happens next? Ask our AI helper in plain English. It can use your plan and saved homes if you let it."],
+  ["plan", null, "You're all set", "Start by filling in your plan. Open the Guide any time for the full process, or take this tour again from the Tour button at the top."],
+];
+let tourIdx = null, tourEl = null, tourTarget = null;
+function tourClose() {
+  try { localStorage.setItem("ftb.tourDone", "1"); } catch {}
+  tourIdx = null; tourTarget = null; if (tourEl) tourEl.remove(); tourEl = null;
+}
+function tourPlace() {
+  if (!tourEl) return;
+  const card = tourEl.querySelector(".tour-card"), spot = tourEl.querySelector(".tour-spotlight"), back = tourEl.querySelector(".tour-backdrop");
+  if (!tourTarget) { spot.hidden = true; back.hidden = false; card.className = "tour-card centred"; card.style.cssText = ""; return; }
+  const PAD = 8, GAP = 12, vw = innerWidth, vh = innerHeight, cw = Math.min(360, vw - 32);
+  const r0 = tourTarget.getBoundingClientRect();
+  const r = { top: r0.top - PAD, left: r0.left - PAD, width: r0.width + PAD * 2, height: r0.height + PAD * 2 };
+  spot.hidden = false; back.hidden = true;
+  Object.assign(spot.style, { top: r.top + "px", left: r.left + "px", width: r.width + "px", height: r.height + "px" });
+  card.className = "tour-card"; card.style.cssText = `width:${cw}px`;
+  const ch = card.offsetHeight, right = r.left + r.width, bottom = r.top + r.height;
+  const cl = (l) => Math.min(Math.max(16, l), vw - cw - 16), ct = (t) => Math.min(Math.max(16, t), vh - ch - 16);
+  let pos = null;
+  if (bottom + GAP + ch <= vh - 16) pos = [bottom + GAP, cl(r.left)];
+  else if (r.top - GAP - ch >= 16) pos = [r.top - GAP - ch, cl(r.left)];
+  else if (right + GAP + cw <= vw - 16) pos = [ct(r.top), right + GAP];
+  else if (r.left - GAP - cw >= 16) pos = [ct(r.top), r.left - GAP - cw];
+  if (pos) card.style.cssText = `width:${cw}px;top:${pos[0]}px;left:${pos[1]}px`;
+  else { card.className = "tour-card docked"; card.style.cssText = ""; }
+}
+function tourShow(i) {
+  tourIdx = i; const [view, target, title, body] = TOUR[i];
+  if (location.hash !== "#" + view) location.hash = view;
+  route();
+  if (!tourEl) {
+    tourEl = el("div", { class: "tour-root" });
+    tourEl.innerHTML = '<div class="tour-backdrop"></div><div class="tour-spotlight" hidden></div><div class="tour-blocker" aria-hidden="true"></div>' +
+      '<div class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-body" tabindex="-1">' +
+      '<div class="tour-meta"><span id="tour-count"></span><button type="button" class="tour-skip" id="tour-skip"></button></div>' +
+      '<h2 id="tour-title"></h2><p id="tour-body"></p><div class="tour-dots" aria-hidden="true"></div>' +
+      '<div class="tour-actions"><button type="button" class="secondary" id="tour-back">Back</button><button type="button" id="tour-next"></button></div></div>';
+    document.body.append(tourEl);
+    $("tour-skip").addEventListener("click", tourClose);
+    $("tour-back").addEventListener("click", () => tourShow(tourIdx - 1));
+    $("tour-next").addEventListener("click", () => (tourIdx === TOUR.length - 1 ? tourClose() : tourShow(tourIdx + 1)));
+  }
+  const last = i === TOUR.length - 1;
+  $("tour-count").textContent = `${i + 1} of ${TOUR.length}`;
+  $("tour-skip").textContent = last ? "Close" : "Skip tour";
+  $("tour-title").textContent = title; $("tour-body").textContent = body;
+  $("tour-back").hidden = i === 0;
+  $("tour-next").textContent = i === 0 ? "Show me around" : last ? "Get started" : "Next";
+  tourEl.querySelector(".tour-dots").replaceChildren(...TOUR.map((_, j) => el("span", j === i ? { class: "on" } : {})));
+  tourTarget = target ? document.querySelector(`[data-tour="${target}"]`) : null;
+  if (tourTarget) {
+    const rr = tourTarget.getBoundingClientRect();
+    const off = rr.height > innerHeight - 160 ? 80 : (innerHeight - rr.height) / 2;
+    window.scrollTo({ top: Math.max(0, scrollY + rr.top - off) });
+  } else window.scrollTo(0, 0);
+  tourPlace();
+  tourEl.querySelector(".tour-card").focus();
+}
+window.addEventListener("resize", tourPlace);
+window.addEventListener("scroll", tourPlace, true);
+window.addEventListener("keydown", (e) => {
+  if (tourIdx === null) return;
+  if (e.key === "Escape") tourClose();
+  else if (e.key === "ArrowRight" && tourIdx < TOUR.length - 1) tourShow(tourIdx + 1);
+  else if (e.key === "ArrowLeft" && tourIdx > 0) tourShow(tourIdx - 1);
+  else if (e.key === "Tab") {
+    const btns = [...tourEl.querySelectorAll(".tour-card button")].filter((b) => !b.hidden);
+    const first = btns[0], lastB = btns[btns.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === tourEl.querySelector(".tour-card"))) { e.preventDefault(); lastB.focus(); }
+    else if (!e.shiftKey && document.activeElement === lastB) { e.preventDefault(); first.focus(); }
+  }
+});
+$("tour-btn").addEventListener("click", () => tourShow(0));
+
+// ---- Routing ----
+function route() {
+  const v = (location.hash || "#plan").slice(1);
+  const valid = ["plan", "guide", "afford", "save", "homes", "tracker", "learn", "helper"].includes(v) ? v : "plan";
+  document.querySelectorAll(".view").forEach((s) => (s.hidden = s.id !== "v-" + valid));
+  document.querySelectorAll("nav.main a").forEach((a) => a.classList.toggle("active", a.dataset.v === valid));
+  if (tourIdx === null) window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+
+bindInputs(); render(); renderMonthly(); renderHomes(); renderGuide(false); renderChat(); route();
+try { if (localStorage.getItem("ftb.tourDone") !== "1") tourShow(0); } catch {}
+window.addEventListener("hashchange", () => { if (location.hash === "#homes") renderHomes(); });
+</script>
+</body>
+</html>
