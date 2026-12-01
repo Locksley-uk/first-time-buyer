@@ -59,7 +59,7 @@ export const TOUR_STEPS: TourStep[] = [
     path: "/homes",
     target: "homes-save",
     title: "Save and compare homes",
-    body: "Found one you like? Save it with a few details from the listing and we'll show what it would really cost, with warnings like short leases.",
+    body: "Found one you like? Copy the Zoopla listing and paste it in. We'll fill in the details and show what it would really cost, with warnings like short leases.",
   },
   {
     path: "/tracker",

@@ -10,7 +10,7 @@ A web app that helps first-time buyers in the UK plan, save for and buy their fi
 - **Afford** – full upfront-cost breakdown including Stamp Duty / LBTT / LTT with first-time buyer relief for each UK nation, monthly repayments and a rate-rise stress test.
 - **True monthly cost & what-ifs** (on Afford) – estimated take-home pay (income tax for each UK nation, National Insurance, pension, student loan; or enter your own), the full monthly cost of owning (mortgage, council tax, energy, water, insurance, maintenance, service charge, other bills and spending), what's left over and a Comfortable / Tight / Stretched verdict. Four stress tests use the savings left after buying: rates rise by 3%, losing your job, 9 months' parental leave on statutory pay, and a £3,500 boiler replacement.
 - **Save** – deposit timeline with and without a Lifetime ISA, scheme explainers, credit-readiness tips.
-- **Homes** – opens a Zoopla search pre-filled with the buyer's area, bedrooms and budget, and lets them save homes they find (link plus a few details from the listing) to see the full cost of each: stamp duty, cash needed, monthly cost including leasehold charges, and warnings such as short leases, poor EPC ratings or the Lifetime ISA price cap.
+- **Homes** – opens a Zoopla search pre-filled with the buyer's area, bedrooms and budget, and lets them save homes they find. The buyer copies the Zoopla listing and pastes it in, and the app fills in the price, bedrooms, tenure, lease length, service charge, ground rent, EPC rating, council tax band, address and link (Claude reads it when the server is running; otherwise a built-in reader in the browser does). Nothing is fetched from Zoopla. Buyers then see the full cost of each: stamp duty, cash needed, monthly cost including leasehold charges, and warnings such as short leases, poor EPC ratings or the Lifetime ISA price cap.
 - **Tracker** – 20-step checklist from saving to moving in.
 - **Learn** – FAQ and jargon buster.
 - **Ask AI** – a streaming chat helper powered by Claude. It gives plain-English general information (not regulated advice), knows the app's current tax and scheme figures, and can optionally use the user's plan figures and saved homes.
@@ -55,6 +55,7 @@ npm run build
 | `lib/calc.ts` | Pure calculators (property tax, repayments, borrowing, upfront costs, savings timeline), tested in `lib/calc.test.ts`. |
 | `lib/assistant.ts` | The AI helper's system prompt (built from `rules.ts` so the helper and calculators agree) and the optional plan context. |
 | `lib/budget.ts`, `components/MonthlyCost.tsx` | Take-home pay, monthly cost of owning and the what-if scenarios. Tax, student loan and bill assumptions live in `lib/rules.ts`. |
+| `lib/listing.ts`, `app/api/extract-listing/route.ts` | Reading pasted listing text: the built-in reader, and the Claude version used when the server is running (structured output, falls back to the built-in reader). |
 | `lib/zoopla.ts`, `lib/homes.ts` | Zoopla search links and link validation; saved-home cost assessment. |
 | `lib/guide.ts` | Guide content, including the Scottish versions of steps that differ. |
 | `lib/tour.ts`, `components/Tour.tsx` | Tour steps (page, `data-tour` target, copy) and the tour overlay. Add a step by tagging an element with `data-tour` and adding an entry. |

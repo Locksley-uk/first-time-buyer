@@ -14,7 +14,11 @@ import {
 } from "@/lib/homes";
 import { useProfile, useStored } from "@/lib/profile";
 import { LENDING } from "@/lib/rules";
+import { foundFields, parseListing, sanitiseListing, type ListingDetails } from "@/lib/listing";
 import { normaliseZooplaUrl, PROPERTY_TYPES, zooplaSearchUrl, type PropertyType } from "@/lib/zoopla";
+
+/** Set for the GitHub Pages build, which has no server: listings are read in the browser. */
+const STATIC_SITE = process.env.NEXT_PUBLIC_STATIC_SITE === "1";
 
 const BLANK = {
   url: "", name: "", price: 0, beds: 2, tenure: "freehold" as Tenure, leaseYears: 0,
@@ -31,10 +35,53 @@ export default function HomesPage() {
   const [form, setForm] = useState(BLANK);
   const [formError, setFormError] = useState<{ field: "h-url" | "h-price"; message: string } | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [pasted, setPasted] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [imported, setImported] = useState<{ found: string[]; missing: string[]; qualifier: string | null } | null>(null);
 
   const suggestedMax = maxAffordablePrice(p);
   const maxPrice = search.maxPrice > 0 ? search.maxPrice : suggestedMax;
   const searchUrl = zooplaSearchUrl({ ...search, maxPrice });
+
+  // Read pasted listing text. With a server, Claude reads it; otherwise (or if
+  // that fails) the built-in reader does. Only what was found is filled in.
+  async function importListing() {
+    if (!pasted.trim()) return;
+    setImporting(true);
+    let details: ListingDetails | null = null;
+    if (!STATIC_SITE) {
+      try {
+        const res = await fetch("/api/extract-listing", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: pasted }),
+        });
+        if (res.ok) details = sanitiseListing((await res.json()).details);
+      } catch {
+        /* fall back below */
+      }
+    }
+    details ??= parseListing(pasted);
+    const d = details;
+    setForm((f) => ({
+      ...f,
+      url: d.url ?? f.url,
+      name: d.name ?? f.name,
+      price: d.price ?? f.price,
+      beds: d.beds ?? f.beds,
+      tenure: d.tenure ?? f.tenure,
+      leaseYears: d.leaseYears ?? f.leaseYears,
+      serviceChargeYearly: d.serviceChargeYearly ?? f.serviceChargeYearly,
+      groundRentYearly: d.groundRentYearly ?? f.groundRentYearly,
+      epc: d.epc ?? f.epc,
+      councilTaxBand: d.councilTaxBand ?? f.councilTaxBand,
+      notes: f.notes || (d.priceQualifier && d.price ? `${d.priceQualifier} ${gbp(d.price)}` : f.notes),
+    }));
+    const { found, missing } = foundFields(d);
+    setImported({ found: found.map((x) => x.label), missing: missing.map((x) => x.label), qualifier: d.priceQualifier });
+    setFormError(null);
+    setImporting(false);
+  }
 
   // Show the error next to its field, announce it, and move focus there.
   function fail(field: "h-url" | "h-price", message: string) {
@@ -60,6 +107,8 @@ export default function HomesPage() {
     };
     setSaved({ items: [home, ...saved.items] });
     setForm(BLANK);
+    setPasted("");
+    setImported(null);
     setFormError(null);
     setShowForm(false);
   }
@@ -112,11 +161,37 @@ export default function HomesPage() {
           <h2 id="save-h">Save a home</h2>
           {!showForm ? (
             <>
-              <p className="small">Paste the Zoopla link and copy a few details from the listing. We&apos;ll work out the full cost for you.</p>
+              <p className="small">Copy the listing from Zoopla and paste it here. We&apos;ll fill in the details and work out the full cost for you.</p>
               <button type="button" onClick={() => setShowForm(true)}>Add a home</button>
             </>
           ) : (
             <form onSubmit={addHome}>
+              <div className="field import-box">
+                <label htmlFor="h-paste">Paste the listing</label>
+                <span className="hint" id="h-paste-hint">
+                  On the Zoopla listing, select all the text (Ctrl+A, or Cmd+A on a Mac), copy it and paste it here. We&apos;ll fill in what we can find. Nothing is sent to Zoopla.
+                </span>
+                <textarea id="h-paste" rows={4} maxLength={20000} aria-describedby="h-paste-hint" value={pasted}
+                  onChange={(e) => setPasted(e.target.value)} placeholder="Paste the listing text here" />
+                <div>
+                  <button type="button" className="secondary" onClick={importListing} disabled={!pasted.trim() || importing}>
+                    {importing ? "Reading the listing…" : "Fill in from listing"}
+                  </button>
+                </div>
+                <div role="status" aria-live="polite">
+                  {imported && (
+                    imported.found.length ? (
+                      <p className="import-result">
+                        <strong>Filled in {imported.found.length} detail{imported.found.length === 1 ? "" : "s"}:</strong> {imported.found.join(", ")}.
+                        {imported.missing.length > 0 && <> Not found: {imported.missing.join(", ")}. Add these yourself if the listing has them.</>}
+                        {" "}Check everything against the listing before you save.
+                      </p>
+                    ) : (
+                      <p className="import-result">We couldn&apos;t find any details in that text. Check you copied the listing page itself, or fill in the form below.</p>
+                    )
+                  )}
+                </div>
+              </div>
               <div className="field">
                 <label htmlFor="h-url">Zoopla link (optional)</label>
                 {formError?.field === "h-url" && <span className="field-error" id="h-url-error">{formError.message}</span>}
@@ -179,7 +254,7 @@ export default function HomesPage() {
               {formError && <p className="note" role="alert">{formError.message}</p>}
               <div style={{ display: "flex", gap: 8 }}>
                 <button type="submit">Save home</button>
-                <button type="button" className="secondary" onClick={() => { setShowForm(false); setFormError(null); }}>Cancel</button>
+                <button type="button" className="secondary" onClick={() => { setShowForm(false); setFormError(null); setPasted(""); setImported(null); }}>Cancel</button>
               </div>
             </form>
           )}
