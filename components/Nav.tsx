@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { samePath } from "@/lib/paths";
 
 const LINKS = [
   { href: "/", label: "My plan" },
@@ -19,7 +20,7 @@ export function Nav() {
   return (
     <nav className="main" aria-label="Main">
       {LINKS.map((l) => (
-        <Link key={l.href} href={l.href} className={path === l.href ? "active" : undefined}>
+        <Link key={l.href} href={l.href} className={samePath(path, l.href) ? "active" : undefined}>
           {l.label}
         </Link>
       ))}

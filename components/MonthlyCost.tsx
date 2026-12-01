@@ -102,7 +102,7 @@ export function MonthlyCost({ p, ratePct, termYears }: { p: Profile; ratePct: nu
   const maxBar = Math.max(picture.income, picture.outgoings, 1);
 
   return (
-    <section className="monthly" aria-labelledby="monthly-h" data-tour="afford-monthly">
+    <section className="monthly" aria-labelledby="monthly-h">
       <h2 id="monthly-h" className="section-title">Your true monthly cost</h2>
       <p className="lede">
         The mortgage is only part of it. Here&apos;s what owning this home would cost each month, against what you&apos;d take home.
@@ -153,7 +153,7 @@ export function MonthlyCost({ p, ratePct, termYears }: { p: Profile; ratePct: nu
           </p>
         </section>
 
-        <section className="card" aria-labelledby="out-h">
+        <section className="card" aria-labelledby="out-h" data-tour="afford-monthly">
           <h3 id="out-h">Each month</h3>
           <div className={`verdict verdict-${picture.verdict}`}>
             <span className="verdict-pill">{verdict.label}</span>

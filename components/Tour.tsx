@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { samePath } from "@/lib/paths";
 import { TOUR_DONE_KEY, TOUR_START_EVENT, TOUR_STEPS } from "@/lib/tour";
 
 const PAD = 8; // spotlight padding around the target
@@ -59,7 +60,7 @@ export function Tour() {
 
   // Go to the step's page.
   useEffect(() => {
-    if (step && path !== step.path) router.push(step.path);
+    if (step && !samePath(path, step.path)) router.push(step.path);
   }, [step, path, router]);
 
   // Find the target once its page has rendered, scroll it into view, and track its position.
@@ -67,7 +68,7 @@ export function Tour() {
     if (!step) return;
     setRect(null);
     setMissing(false);
-    if (!step.target || path !== step.path) return;
+    if (!step.target || !samePath(path, step.path)) return;
 
     let frame = 0;
     let tries = 0;
@@ -131,10 +132,17 @@ export function Tour() {
     else setCardPos({ top: 0, left: 0, docked: true });
   }, [rect, step]);
 
+  // Move focus into the card once it's visible (after any page change and scroll).
+  const ready = index !== null && (!step?.target || missing || rect !== null);
+  useEffect(() => {
+    if (!ready) return;
+    const card = cardRef.current;
+    if (card && !card.contains(document.activeElement)) card.focus({ preventScroll: true });
+  }, [ready, index]);
+
   // Keyboard: Esc to close, arrows to move. Move focus into the card on each step.
   useEffect(() => {
     if (index === null) return;
-    cardRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") finish();
       else if (e.key === "ArrowRight") setIndex((i) => (i === null ? i : Math.min(i + 1, TOUR_STEPS.length - 1)));
