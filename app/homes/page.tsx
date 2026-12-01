@@ -29,21 +29,27 @@ export default function HomesPage() {
   });
   const [saved, setSaved] = useStored<{ items: SavedHome[] }>("ftb.homes", { items: [] });
   const [form, setForm] = useState(BLANK);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<{ field: "h-url" | "h-price"; message: string } | null>(null);
   const [showForm, setShowForm] = useState(false);
 
   const suggestedMax = maxAffordablePrice(p);
   const maxPrice = search.maxPrice > 0 ? search.maxPrice : suggestedMax;
   const searchUrl = zooplaSearchUrl({ ...search, maxPrice });
 
+  // Show the error next to its field, announce it, and move focus there.
+  function fail(field: "h-url" | "h-price", message: string) {
+    setFormError({ field, message });
+    setTimeout(() => document.getElementById(field)?.focus(), 0);
+  }
+
   function addHome(e: FormEvent) {
     e.preventDefault();
     let url: string | null = null;
     if (form.url.trim()) {
       url = normaliseZooplaUrl(form.url);
-      if (!url) return setFormError("That doesn't look like a Zoopla link. Copy it from the address bar of the listing.");
+      if (!url) return fail("h-url", "That doesn't look like a Zoopla link. Copy it from the address bar of the listing.");
     }
-    if (form.price <= 0) return setFormError("Enter the asking price.");
+    if (form.price <= 0) return fail("h-price", "Enter the asking price.");
     const home: SavedHome = {
       ...form,
       id: newHomeId(),
@@ -113,7 +119,10 @@ export default function HomesPage() {
             <form onSubmit={addHome}>
               <div className="field">
                 <label htmlFor="h-url">Zoopla link (optional)</label>
-                <input id="h-url" type="text" inputMode="url" placeholder="https://www.zoopla.co.uk/for-sale/details/…"
+                {formError?.field === "h-url" && <span className="field-error" id="h-url-error">{formError.message}</span>}
+                <input id="h-url" type="text" inputMode="url"
+                  aria-invalid={formError?.field === "h-url" || undefined}
+                  aria-describedby={formError?.field === "h-url" ? "h-url-error" : undefined} placeholder="https://www.zoopla.co.uk/for-sale/details/…"
                   value={form.url} onChange={(e) => setF("url", e.target.value)} />
               </div>
               <div className="field">
@@ -121,7 +130,7 @@ export default function HomesPage() {
                 <input id="h-name" type="text" maxLength={120} placeholder="e.g. 2-bed flat, Chapel Street"
                   value={form.name} onChange={(e) => setF("name", e.target.value)} />
               </div>
-              <MoneyField id="h-price" label="Asking price" value={form.price} step={1000} onChange={(v) => setF("price", v)} />
+              <MoneyField id="h-price" label="Asking price" value={form.price} step={1000} onChange={(v) => setF("price", v)} error={formError?.field === "h-price" ? formError.message : null} />
               <div className="field">
                 <label htmlFor="h-beds">Bedrooms</label>
                 <input id="h-beds" type="number" min={0} max={10} value={form.beds}
@@ -140,9 +149,9 @@ export default function HomesPage() {
                   {form.tenure === "leasehold" && (
                     <div className="field">
                       <label htmlFor="h-lease">Years left on lease</label>
-                      <input id="h-lease" type="number" min={0} max={999} value={form.leaseYears}
+                      <input id="h-lease" type="number" min={0} max={999} value={form.leaseYears} aria-describedby="h-lease-hint"
                         onChange={(e) => setF("leaseYears", Math.max(0, Number(e.target.value) || 0))} />
-                      <span className="hint">Leave at 0 if the listing doesn&apos;t say.</span>
+                      <span className="hint" id="h-lease-hint">Leave at 0 if the listing doesn&apos;t say.</span>
                     </div>
                   )}
                   <MoneyField id="h-sc" label="Service charge (per year)" value={form.serviceChargeYearly} step={50} onChange={(v) => setF("serviceChargeYearly", v)} />
@@ -167,7 +176,7 @@ export default function HomesPage() {
                 <label htmlFor="h-notes">Notes</label>
                 <textarea id="h-notes" rows={2} maxLength={500} value={form.notes} onChange={(e) => setF("notes", e.target.value)} />
               </div>
-              {formError && <p className="note" role="alert">{formError}</p>}
+              {formError && <p className="note" role="alert">{formError.message}</p>}
               <div style={{ display: "flex", gap: 8 }}>
                 <button type="submit">Save home</button>
                 <button type="button" className="secondary" onClick={() => { setShowForm(false); setFormError(null); }}>Cancel</button>

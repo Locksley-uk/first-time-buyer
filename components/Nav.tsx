@@ -20,7 +20,7 @@ export function Nav() {
   return (
     <nav className="main" aria-label="Main">
       {LINKS.map((l) => (
-        <Link key={l.href} href={l.href} className={samePath(path, l.href) ? "active" : undefined}>
+        <Link key={l.href} href={l.href} className={samePath(path, l.href) ? "active" : undefined} aria-current={samePath(path, l.href) ? "page" : undefined}>
           {l.label}
         </Link>
       ))}

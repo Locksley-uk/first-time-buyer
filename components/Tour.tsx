@@ -132,6 +132,14 @@ export function Tour() {
     else setCardPos({ top: 0, left: 0, docked: true });
   }, [rect, step]);
 
+  // While the tour is open, hide the page behind it from keyboard and screen readers.
+  useEffect(() => {
+    const shell = document.querySelector<HTMLElement>(".shell");
+    if (!shell || index === null) return;
+    shell.inert = true;
+    return () => { shell.inert = false; };
+  }, [index]);
+
   // Move focus into the card once it's visible (after any page change and scroll).
   const ready = index !== null && (!step?.target || missing || rect !== null);
   useEffect(() => {

@@ -10,6 +10,16 @@ import { LENDING } from "@/lib/rules";
 /** Set for the GitHub Pages build, which has no server for the Claude-powered helper. */
 const STATIC_SITE = process.env.NEXT_PUBLIC_STATIC_SITE === "1";
 
+/** Formatting marks removed, so screen readers don't read out asterisks or link addresses. */
+function spoken(text: string): string {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/^\s*([-*•]|\d+[.)])\s+/gm, "")
+    .replace(/\n{2,}/g, "\n");
+}
+
 interface Turn {
   role: "user" | "assistant";
   content: string;
@@ -34,6 +44,8 @@ export default function HelperPage() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Screen readers hear each reply once, when it has finished arriving.
+  const [announcement, setAnnouncement] = useState("");
   const logRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -58,6 +70,7 @@ export default function HelperPage() {
     const history: Turn[] = [...turns, { role: "user", content: text }];
     setTurns([...history, { role: "assistant", content: "" }]);
     setBusy(true);
+    setAnnouncement("The helper is writing a reply.");
 
     const controller = new AbortController();
     abortRef.current = controller;
@@ -75,6 +88,7 @@ export default function HelperPage() {
           setTurns([...history, { role: "assistant", content: full.slice(0, i + 8) }]);
           await new Promise((r) => setTimeout(r, 12));
         }
+        setAnnouncement(`The helper replied: ${spoken(full)}`);
         return;
       }
       const res = await fetch("/api/chat", {
@@ -102,10 +116,12 @@ export default function HelperPage() {
         setTurns([...history, { role: "assistant", content: answer }]);
       }
       if (!answer.trim()) throw new Error("The helper didn't reply. Please try again.");
+      setAnnouncement(`The helper replied: ${spoken(answer)}`);
     } catch (e) {
       if ((e as Error).name === "AbortError") {
         // Keep a partial answer; drop the unanswered question if nothing arrived.
         setTurns((t) => (t.length === 0 || t[t.length - 1]?.content ? t : t.slice(0, -2)));
+        setAnnouncement("Stopped.");
       } else {
         setError((e as Error).message);
         setTurns(history.slice(0, -1));
@@ -155,7 +171,8 @@ export default function HelperPage() {
           On this website the helper answers from Keystone&apos;s built-in guides and your plan. When the app runs with its server, Claude answers any question.
         </p>
       )}
-      <div className="chat-log" ref={logRef} aria-live="polite">
+      <div className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
+      <div className="chat-log" ref={logRef} aria-busy={busy} aria-label="Conversation" role="region">
         {turns.length === 0 && (
           <div className="stack">
             <p className="lede" style={{ margin: 0 }}>

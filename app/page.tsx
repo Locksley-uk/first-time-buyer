@@ -78,7 +78,7 @@ export default function PlanPage() {
           <section className="card">
             <div className="stat-label">Cash needed upfront</div>
             <div className="stat">{gbp(costs.total)}</div>
-            <div className="progress" aria-label={`${progress}% saved`}><div style={{ width: `${progress}%` }} /></div>
+            <div className="progress" role="progressbar" aria-label="Saved towards cash needed" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-valuetext={`${progress}% saved`}><div style={{ width: `${progress}%` }} /></div>
             <p className="small">
               {months === 0
                 ? "You have enough saved for the deposit and costs."

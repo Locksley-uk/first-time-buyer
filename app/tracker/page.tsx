@@ -18,7 +18,7 @@ export default function TrackerPage() {
 
       <section className="card" style={{ marginBottom: 16 }} data-tour="tracker-progress">
         <div className="stat-label">{count} of {ALL_STEPS.length} steps done</div>
-        <div className="progress" aria-label={`${pct}% complete`}><div style={{ width: `${pct}%` }} /></div>
+        <div className="progress" role="progressbar" aria-label="Buying journey" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-valuetext={`${count} of ${ALL_STEPS.length} steps done`}><div style={{ width: `${pct}%` }} /></div>
         {next && <p className="small" style={{ marginBottom: 0 }}>Next up: <strong>{next.title}</strong></p>}
       </section>
 

@@ -6,6 +6,7 @@
   --border: #e2e0d9;
   --accent: #1f6f5c;
   --accent-soft: #e3f1ec;
+  --on-accent: #ffffff;
   --warn-bg: #fff4e0;
   --warn-text: #7a4b00;
   --user-bubble: #1f6f5c;
@@ -23,6 +24,7 @@
     --border: #2c3532;
     --accent: #5cc3a5;
     --accent-soft: #1d3530;
+    --on-accent: #0c211b;
     --warn-bg: #3a2c12;
     --warn-text: #f4cf8a;
     --user-bubble: #2a7a65;
@@ -87,7 +89,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 
 button, .button {
   font: inherit; cursor: pointer; border: none; border-radius: 8px; padding: 9px 16px;
-  background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; display: inline-block;
+  background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; display: inline-block;
 }
 button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--border); }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -188,7 +190,7 @@ details.faq p { margin: 8px 0 0; color: var(--muted); }
   border: 1px solid var(--border); font-size: 0.8rem; font-variant-numeric: tabular-nums; background: var(--surface);
 }
 .guide-step.current .guide-num { border-color: var(--accent); }
-.guide-step.done .guide-num { background: var(--accent); border-color: var(--accent); color: #fff; }
+.guide-step.done .guide-num { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .guide-body { min-width: 0; }
 .guide-progress { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
 .guide-title { font-size: 1.4rem; margin: 0 0 8px; text-wrap: balance; }
@@ -258,3 +260,32 @@ td.neg { color: var(--risk); }
 .grid.scenarios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 640px) { .grid.scenarios { grid-template-columns: minmax(0, 1fr); } }
 .preview-banner { font-size: 0.8rem; background: var(--accent-soft); color: var(--accent); padding: 6px 12px; border-radius: 8px; margin: 8px 0 0; }
+
+/* Accessibility */
+.skip-link {
+  position: absolute; left: 16px; top: -100px; z-index: 2000;
+  background: var(--surface); color: var(--accent); border: 2px solid var(--accent);
+  padding: 8px 14px; border-radius: 8px; font-weight: 600;
+}
+.skip-link:focus { top: 12px; }
+main:focus { outline: none; }
+.money-input { display: flex; align-items: stretch; }
+.money-input > span {
+  display: grid; place-items: center; padding: 0 10px; font-weight: 600; color: var(--muted);
+  background: var(--accent-soft); border: 1px solid var(--border); border-right: 0; border-radius: 8px 0 0 8px;
+}
+.money-input input { border-radius: 0 8px 8px 0; }
+.field-error { color: var(--risk); font-size: 0.85rem; font-weight: 600; }
+input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--risk); border-width: 2px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* Windows high contrast and other forced-colour modes */
+@media (forced-colors: active) {
+  .tour-spotlight { outline: 4px solid Highlight; outline-offset: 2px; box-shadow: none; }
+  .tour-card { border: 2px solid CanvasText; }
+  .progress { border: 1px solid CanvasText; }
+  .progress > div, .budget-bar i { forced-color-adjust: none; background: Highlight; }
+  button, .button { border: 1px solid ButtonText; }
+  .status, .verdict-pill, .pill { border: 1px solid CanvasText; }
+  .guide-step.current, nav.main a.active { outline: 2px solid Highlight; }
+}

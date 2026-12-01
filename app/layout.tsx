@@ -5,7 +5,7 @@ import { Tour, TourButton } from "@/components/Tour";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Keystone – first-time buyer helper",
+  title: { default: "Your plan – Keystone", template: "%s – Keystone" },
   description: "Plan, save for and buy your first home in the UK, with an AI helper for your questions.",
 };
 
@@ -15,6 +15,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-GB">
       <body>
+        <a className="skip-link" href="#main">Skip to main content</a>
         <div className="shell">
           <header className="top">
             <Link href="/" className="brand">
@@ -25,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <TourButton />
             </div>
           </header>
-          <main>{children}</main>
+          <main id="main" tabIndex={-1}>{children}</main>
         </div>
         <Tour />
       </body>

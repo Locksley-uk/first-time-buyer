@@ -187,9 +187,9 @@ export function MonthlyCost({ p, ratePct, termYears }: { p: Profile; ratePct: nu
               <MoneyField id="b-in" label="Home insurance" value={b.insurance} step={5} onChange={(v) => set("insurance", v)} hint="Buildings cover is usually a condition of your mortgage." />
               <div className="field">
                 <label htmlFor="b-mt">Repairs &amp; maintenance (% of price a year)</label>
-                <input id="b-mt" type="number" min={0} max={5} step={0.5} value={Math.round(b.maintenancePct * 1000) / 10}
+                <input id="b-mt" type="number" aria-describedby="b-mt-hint" min={0} max={5} step={0.5} value={Math.round(b.maintenancePct * 1000) / 10}
                   onChange={(e) => set("maintenancePct", Math.min(5, Math.max(0, Number(e.target.value) || 0)) / 100)} />
-                <span className="hint">1% a year is a common rule of thumb; older homes may need more.</span>
+                <span className="hint" id="b-mt-hint">1% a year is a common rule of thumb; older homes may need more.</span>
               </div>
               <MoneyField id="b-lh" label="Service charge & ground rent" value={b.leasehold} step={10} onChange={(v) => set("leasehold", v)} hint="For leasehold flats. Monthly." />
               <MoneyField id="b-bb" label="Broadband" value={b.broadband} step={5} onChange={(v) => set("broadband", v)} />

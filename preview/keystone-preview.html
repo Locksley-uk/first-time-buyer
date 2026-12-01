@@ -13,6 +13,7 @@
   --border: #e2e0d9;
   --accent: #1f6f5c;
   --accent-soft: #e3f1ec;
+  --on-accent: #ffffff;
   --warn-bg: #fff4e0;
   --warn-text: #7a4b00;
   --user-bubble: #1f6f5c;
@@ -30,6 +31,7 @@
     --border: #2c3532;
     --accent: #5cc3a5;
     --accent-soft: #1d3530;
+    --on-accent: #0c211b;
     --warn-bg: #3a2c12;
     --warn-text: #f4cf8a;
     --user-bubble: #2a7a65;
@@ -94,7 +96,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 
 button, .button {
   font: inherit; cursor: pointer; border: none; border-radius: 8px; padding: 9px 16px;
-  background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; display: inline-block;
+  background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; display: inline-block;
 }
 button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--border); }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -198,7 +200,7 @@ header.top nav.main { margin-left: auto; }
   border: 1px solid var(--border); font-size: 0.8rem; font-variant-numeric: tabular-nums; background: var(--surface);
 }
 .guide-step.current .guide-num { border-color: var(--accent); }
-.guide-step.done .guide-num { background: var(--accent); border-color: var(--accent); color: #fff; }
+.guide-step.done .guide-num { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .guide-body { min-width: 0; }
 .guide-progress { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
 .guide-title { font-size: 1.4rem; margin: 0 0 8px; text-wrap: balance; }
@@ -268,10 +270,40 @@ td.neg { color: var(--risk); }
 .grid.scenarios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 640px) { .grid.scenarios { grid-template-columns: minmax(0, 1fr); } }
 
+/* Accessibility */
+.skip-link {
+  position: absolute; left: 16px; top: -100px; z-index: 2000;
+  background: var(--surface); color: var(--accent); border: 2px solid var(--accent);
+  padding: 8px 14px; border-radius: 8px; font-weight: 600;
+}
+.skip-link:focus { top: 12px; }
+main:focus { outline: none; }
+.money-input { display: flex; align-items: stretch; }
+.money-input > span {
+  display: grid; place-items: center; padding: 0 10px; font-weight: 600; color: var(--muted);
+  background: var(--accent-soft); border: 1px solid var(--border); border-right: 0; border-radius: 8px 0 0 8px;
+}
+.money-input input { border-radius: 0 8px 8px 0; }
+.field-error { color: var(--risk); font-size: 0.85rem; font-weight: 600; }
+input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--risk); border-width: 2px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* Windows high contrast and other forced-colour modes */
+@media (forced-colors: active) {
+  .tour-spotlight { outline: 4px solid Highlight; outline-offset: 2px; box-shadow: none; }
+  .tour-card { border: 2px solid CanvasText; }
+  .progress { border: 1px solid CanvasText; }
+  .progress > div, .budget-bar i { forced-color-adjust: none; background: Highlight; }
+  button, .button { border: 1px solid ButtonText; }
+  .status, .verdict-pill, .pill { border: 1px solid CanvasText; }
+  .guide-step.current, nav.main a.active { outline: 2px solid Highlight; }
+}
+
 .preview-banner { font-size: 0.8rem; background: var(--accent-soft); color: var(--accent); padding: 6px 12px; border-radius: 8px; margin-top: 8px; }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main" id="skip">Skip to main content</a>
 <div class="shell">
   <header class="top">
     <a class="brand" href="#plan">Key<span>stone</span></a>
@@ -287,7 +319,7 @@ td.neg { color: var(--risk); }
     </nav>
     <button type="button" class="tour-trigger" id="tour-btn">Tour</button>
   </header>
-  <main>
+  <main id="main" tabindex="-1">
 
   <!-- PLAN -->
   <section class="view" id="v-plan">
@@ -513,7 +545,8 @@ td.neg { color: var(--risk); }
         <button class="secondary" id="h-new" hidden>New chat</button>
       </div>
       <div class="preview-banner">Preview: in this panel the helper answers from Keystone's built-in guides and your plan. In the full app, Claude answers any question.</div>
-      <div class="chat-log" id="h-log" aria-live="polite"></div>
+      <div class="sr-only" id="h-say" aria-live="polite" aria-atomic="true"></div>
+      <div class="chat-log" id="h-log" role="region" aria-label="Conversation"></div>
       <form class="chat-form" id="h-form" data-tour="helper-input">
         <textarea id="h-q" rows="1" maxlength="4000" placeholder="Ask a question…" aria-label="Your question"></textarea>
         <button type="submit" id="h-send">Send</button>
@@ -825,7 +858,8 @@ function ask(q) {
   turns.push({ role: "user", content: q }, { role: "assistant", content: "" });
   renderChat();
   const full = answer(q); const last = turns[turns.length - 1]; let i = 0;
-  const tick = () => { i = Math.min(full.length, i + 6); last.content = full.slice(0, i); renderChat(); if (i < full.length) setTimeout(tick, 12); else { busy = false; $("h-send").disabled = false; } };
+  $("h-log").setAttribute("aria-busy", "true"); $("h-say").textContent = "The helper is writing a reply.";
+  const tick = () => { i = Math.min(full.length, i + 6); last.content = full.slice(0, i); renderChat(); if (i < full.length) setTimeout(tick, 12); else { busy = false; $("h-send").disabled = false; $("h-log").setAttribute("aria-busy", "false"); $("h-say").textContent = "The helper replied: " + full.replace(/\*\*(.+?)\*\*/g, "$1").replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, "$1").replace(/^\s*([-*]|\d+\.)\s+/gm, ""); } };
   setTimeout(tick, 350);
 }
 $("h-form").addEventListener("submit", (e) => { e.preventDefault(); ask($("h-q").value); });
@@ -1522,6 +1556,7 @@ let tourIdx = null, tourEl = null, tourTarget = null;
 function tourClose() {
   try { localStorage.setItem("ftb.tourDone", "1"); } catch {}
   tourIdx = null; tourTarget = null; if (tourEl) tourEl.remove(); tourEl = null;
+  document.querySelector(".shell").inert = false;
 }
 function tourPlace() {
   if (!tourEl) return;
@@ -1555,6 +1590,7 @@ function tourShow(i) {
       '<h2 id="tour-title"></h2><p id="tour-body"></p><div class="tour-dots" aria-hidden="true"></div>' +
       '<div class="tour-actions"><button type="button" class="secondary" id="tour-back">Back</button><button type="button" id="tour-next"></button></div></div>';
     document.body.append(tourEl);
+    document.querySelector(".shell").inert = true;
     $("tour-skip").addEventListener("click", tourClose);
     $("tour-back").addEventListener("click", () => tourShow(tourIdx - 1));
     $("tour-next").addEventListener("click", () => (tourIdx === TOUR.length - 1 ? tourClose() : tourShow(tourIdx + 1)));
@@ -1590,13 +1626,16 @@ window.addEventListener("keydown", (e) => {
   }
 });
 $("tour-btn").addEventListener("click", () => tourShow(0));
+$("skip").addEventListener("click", (e) => { e.preventDefault(); $("main").focus(); });
 
 // ---- Routing ----
 function route() {
   const v = (location.hash || "#plan").slice(1);
   const valid = ["plan", "guide", "afford", "save", "homes", "tracker", "learn", "helper"].includes(v) ? v : "plan";
   document.querySelectorAll(".view").forEach((s) => (s.hidden = s.id !== "v-" + valid));
-  document.querySelectorAll("nav.main a").forEach((a) => a.classList.toggle("active", a.dataset.v === valid));
+  document.querySelectorAll("nav.main a").forEach((a) => { const on = a.dataset.v === valid; a.classList.toggle("active", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  const TITLES = { plan: "Your plan", guide: "Step-by-step guide", afford: "What can I afford?", save: "Saving for your deposit", homes: "Find and compare homes", tracker: "Your buying journey", learn: "Learn the basics", helper: "Ask the helper" };
+  document.title = `${TITLES[valid]} – Keystone`;
   if (tourIdx === null) window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
